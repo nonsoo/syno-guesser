@@ -10,19 +10,26 @@ import getWordOftheDay from "@/utils/helpers/newDay";
 export const getWordOfTheDay = async (
   date: Temporal.PlainDate,
   theme: WordListTheme,
-) => {
+): Promise<{
+  synonyms: string[];
+  wordOfDay: string;
+  trgWords: string[];
+  offsetDate: number;
+}> => {
   const { wordOfDay, offsetDate } = getWordOftheDay(date, theme);
 
   try {
     const resData = await Promise.all([
-      fetchData(
+      fetchData<(ResData | string)[]>(
         `https://www.dictionaryapi.com/api/v3/references/thesaurus/json/${wordOfDay}?key=${process.env.DICT_API_KEY}`,
       ),
-      fetchData(`https://api.datamuse.com/words?rel_trg=${wordOfDay}`),
+      fetchData<TriggerWord[]>(
+        `https://api.datamuse.com/words?rel_trg=${wordOfDay}`,
+      ),
     ]);
 
-    const synonymsResponse: ResData[] = resData[0];
-    const triggerWordResponse: TriggerWord[] = resData[1];
+    const synonymsResponse = resData[0];
+    const triggerWordResponse = resData[1];
 
     if (typeof synonymsResponse[0] === "string") {
       const synonyms: string[] = [];
@@ -41,7 +48,8 @@ export const getWordOfTheDay = async (
     }
 
     const cleanData = synonymsResponse.filter(
-      (obj) => obj?.meta?.id === wordOfDay,
+      (obj): obj is ResData =>
+        typeof obj !== "string" && obj.meta?.id === wordOfDay,
     );
 
     const allSynonyms = cleanData.flatMap((obj) => obj.meta.syns).flat();

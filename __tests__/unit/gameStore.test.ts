@@ -1,16 +1,16 @@
 import type {
   GameState,
   GameActions,
-} from "../../utils/store/GameStore/gameStore.types";
+} from "@/utils/store/GameStore/gameStore.types";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createStore } from "zustand";
 
-import { mockGame } from "../../utils/mocks/game.mock";
+import { mockGame } from "@/utils/mocks/game.mock";
 import {
   generateStatusColour,
   isGuessInWordLst,
-} from "../../utils/store/GameStore/gameStore.helpers";
+} from "@/utils/store/GameStore/gameStore.helpers";
 
 const theme = "random-list";
 

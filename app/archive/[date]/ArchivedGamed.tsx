@@ -1,11 +1,10 @@
 import { redirect } from "next/navigation";
 
+import Game from "@/app/components/Game";
+import { setupGame } from "@/app/server-helpers/setupGame";
 import { wordListThemes } from "@/utils/constants/word-lists";
 import GameProvider from "@/utils/context/GameContext";
 import { GAME_TIME_ZONE } from "@/utils/helpers/dates";
-
-import Game from "../../components/Game";
-import { setupGame } from "../../server-helpers/setupGame";
 
 interface Props {
   params: Promise<{ date: string }>;

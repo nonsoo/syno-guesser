@@ -1,5 +1,6 @@
+import type { Metadata, Viewport } from "next";
+
 import "@/styles/layout.css";
-import type { Viewport } from "next";
 import { Nunito } from "next/font/google";
 import Script from "next/script";
 
@@ -20,7 +21,7 @@ import {
 
 const nunito = Nunito({ subsets: ["latin"] });
 
-export async function generateMetadata() {
+export async function generateMetadata(): Promise<Metadata> {
   return {
     title: METADATA_TITLE,
     description: METADATA_DESCRIPTION,
