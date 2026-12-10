@@ -1,5 +1,8 @@
 "use client";
 
+import type { GameStatisticsStore } from "@/utils/store/GameStatisticsStore/GameStatisticsStore.types";
+import type { EndgameProps } from "@/utils/types/projectTypes";
+
 import { startTransition } from "react";
 
 import { useStore } from "zustand";
@@ -16,6 +19,64 @@ interface GameProps {
   triggerWords: string[];
 }
 
+type GameOverProps = Omit<
+  EndgameProps,
+  "gamesPlayed" | "winStreak" | "maxWinStreak"
+> & {
+  gameStatisticsStore: GameStatisticsStore;
+};
+
+type GameOverWithStatisticsProps = Omit<
+  GameOverProps,
+  "gameStatisticsStore"
+> & {
+  gameStatisticsStore: NonNullable<GameStatisticsStore>;
+};
+
+const GameOverWithStatistics = ({
+  gameStatisticsStore,
+  ...props
+}: GameOverWithStatisticsProps) => {
+  const gamesPlayed = useStore(gameStatisticsStore, (state) => state.gamesPlayed);
+  const winStreak = useStore(gameStatisticsStore, (state) => state.winStreak);
+  const maxWinStreak = useStore(
+    gameStatisticsStore,
+    (state) => state.maxWinStreak,
+  );
+
+  return (
+    <EndGame
+      {...props}
+      gamesPlayed={gamesPlayed}
+      winStreak={winStreak}
+      maxWinStreak={maxWinStreak}
+    />
+  );
+};
+
+const GameOver = ({
+  gameStatisticsStore,
+  ...props
+}: GameOverProps) => {
+  if (gameStatisticsStore) {
+    return (
+      <GameOverWithStatistics
+        {...props}
+        gameStatisticsStore={gameStatisticsStore}
+      />
+    );
+  }
+
+  return (
+    <EndGame
+      {...props}
+      gamesPlayed={null}
+      winStreak={null}
+      maxWinStreak={null}
+    />
+  );
+};
+
 const Game = ({ triggerWords }: GameProps) => {
   const { gameStatisticsStore, gameStore, theme } = GetGameContext();
 
@@ -29,34 +90,22 @@ const Game = ({ triggerWords }: GameProps) => {
   const onGuess = useStore(gameStore, (state) => state.onGuess);
   const getHint = useStore(gameStore, (state) => state.getHint);
 
-  const gamesPlayed =
-    gameStatisticsStore &&
-    useStore(gameStatisticsStore, (state) => state.gamesPlayed);
-  const winStreak =
-    gameStatisticsStore &&
-    useStore(gameStatisticsStore, (state) => state.winStreak);
-  const maxWinStreak =
-    gameStatisticsStore &&
-    useStore(gameStatisticsStore, (state) => state.maxWinStreak);
-
   const [showAlert, triggerAlert] = useAlert();
 
   return (
     <>
       <main className={styles.GuesserCon}>
         {gameState.status === "ended" ? (
-          <EndGame
+          <GameOver
+            gameStatisticsStore={gameStatisticsStore}
             secretWord={secretWord}
             winState={gameState.winState === "win"}
             myGuesses={guessLst}
-            gamesPlayed={gamesPlayed}
-            winStreak={winStreak}
             archivedGame={archivedGame}
-            maxWinStreak={maxWinStreak}
           >
             <SynonymsComponent synos={synonyms} />
             <MyLives numLives={myLives} />
-          </EndGame>
+          </GameOver>
         ) : (
           <>
             <SynonymsComponent synos={synonyms} />

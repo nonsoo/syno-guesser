@@ -4,8 +4,7 @@ import type {
   WordListThemes,
 } from "../types/projectTypes";
 
-import WordLst from "../../shufflewordLst.json";
-
+import WordLst from "@/shufflewordLst.json";
 import "@/utils/helpers/ensure-temporal";
 
 const WordLstMap = {

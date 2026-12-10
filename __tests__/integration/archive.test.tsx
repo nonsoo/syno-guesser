@@ -4,7 +4,7 @@ import "@/utils/helpers/ensure-temporal";
 
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
 import { mockGame } from "@/utils/mocks/game.mock";
@@ -36,8 +36,6 @@ vi.mock("@/utils/constants/consts", () => ({
 }));
 
 import { setupGame } from "@/app/server-helpers/setupGame";
-import { GAME_TIME_ZONE } from "@/utils/helpers/dates";
-
 const stringWords = ["hello", "you", "test"];
 const word: string = "there";
 const trgWordsLst = ["bob", "Apple", "trigger"];
@@ -60,6 +58,8 @@ const mockInitialState = {
 
 describe("Archive Game Integration Tests", () => {
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2025-01-03T12:00:00-05:00"));
     vi.clearAllMocks();
     window.localStorage.clear();
     // Ensure setupGame is mocked for all tests
@@ -67,6 +67,10 @@ describe("Archive Game Integration Tests", () => {
       initialState: mockInitialState,
       triggerWords: trgWordsLst,
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   describe("Date validation", () => {
@@ -86,11 +90,7 @@ describe("Archive Game Integration Tests", () => {
     });
 
     it("should redirect when date is not in the past", async () => {
-      // Use a date near today (2 days ago) to ensure it's definitely in the past
-      const pastDateString = Temporal.Now.plainDateISO(GAME_TIME_ZONE)
-        .subtract({ days: 2 })
-        .toString();
-      const params = Promise.resolve({ date: pastDateString });
+      const params = Promise.resolve({ date: "2025-01-01" });
 
       // This should NOT redirect since it's validly in the past
       try {
@@ -103,10 +103,7 @@ describe("Archive Game Integration Tests", () => {
     });
 
     it("should redirect when date is in the future", async () => {
-      const futureDate = Temporal.Now.plainDateISO(GAME_TIME_ZONE)
-        .add({ days: 1 })
-        .toString();
-      const params = Promise.resolve({ date: futureDate });
+      const params = Promise.resolve({ date: "2025-01-04" });
 
       try {
         await ArchivedGame({ params });

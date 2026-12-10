@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, afterEach } from "vitest";
 
-import { createGameStatisticsStore } from "../../utils/store/GameStatisticsStore/GameStatisticsStore";
+import { createGameStatisticsStore } from "@/utils/store/GameStatisticsStore/GameStatisticsStore";
 
 describe("GameStatisticsStore", () => {
   let statisticsStore: ReturnType<typeof createGameStatisticsStore>;

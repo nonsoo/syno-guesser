@@ -28,7 +28,12 @@ interface GameContext {
 
 const GameContext = createContext<GameContext | null>(null);
 
-const GameProvider = ({ children, initialState, hasAccount, theme }: Props) => {
+const GameProvider = ({
+  children,
+  initialState,
+  hasAccount,
+  theme,
+}: Props) => {
   const dayOfPlay = initialState.gameState.dayOfPlay;
   const gameStatisticsStore = createGameStatisticsStore(hasAccount, dayOfPlay);
   const gameStore = createGameStore({
@@ -65,7 +70,7 @@ const GameProvider = ({ children, initialState, hasAccount, theme }: Props) => {
   );
 };
 
-export const GetGameContext = () => {
+export const GetGameContext = (): GameContext => {
   const context = use(GameContext);
 
   if (!context)
