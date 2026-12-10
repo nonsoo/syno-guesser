@@ -4,7 +4,7 @@ import { Temporal as TemporalPolyfill } from "@js-temporal/polyfill";
 
 import "@/utils/helpers/ensure-temporal";
 
-const convertValue = (countDown: number) => {
+const convertValue = (countDown: number): [string, string, string] => {
   const duration = TemporalPolyfill.Duration.from({
     milliseconds: Math.max(countDown, 0),
   }).round({
@@ -20,7 +20,9 @@ const convertValue = (countDown: number) => {
   ];
 };
 
-const useCountdown = (targetDate: Temporal.Instant) => {
+const useCountdown = (
+  targetDate: Temporal.Instant,
+): [string, string, string] => {
   const targetTime = targetDate.epochMilliseconds;
 
   const [countDown, setCountDown] = useState(

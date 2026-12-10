@@ -1,6 +1,6 @@
 import type { Synonyms } from "../types/projectTypes";
 
-const generateInitialSynonymsList = (synonyms: Synonyms) => {
+const generateInitialSynonymsList = (synonyms: Synonyms): Synonyms => {
   return synonyms.length > 3
     ? [
         synonyms[0],

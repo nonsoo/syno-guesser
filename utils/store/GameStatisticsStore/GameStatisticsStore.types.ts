@@ -1,3 +1,5 @@
+import type { StoreApi } from "zustand";
+
 export interface GameStatisticsState {
   lastOffSetDate: number;
   gamesPlayed: number;
@@ -8,3 +10,7 @@ export interface GameStatisticsState {
 export interface GameStatisticsActions {
   setGameStatistics: (hasWon: boolean, offsetDate: number) => void;
 }
+
+export type GameStatisticsStore = StoreApi<
+  GameStatisticsState & GameStatisticsActions
+> | null;
