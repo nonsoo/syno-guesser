@@ -12,7 +12,7 @@ export default defineConfig({
       {
         test: {
           name: "unit",
-          include: ["**/*.test.{ts,tsx}"],
+          include: ["**/*.test.{mjs,ts,tsx}"],
           exclude: ["node_modules", "dist"],
           environment: "happy-dom",
           css: true,

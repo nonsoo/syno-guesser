@@ -8,7 +8,7 @@ export const getNextGameDayStart = (
 export const getRandomDateByDay = (
   start: Temporal.PlainDate,
   end: Temporal.PlainDate,
-) => {
+): string => {
   const days = start.until(end, { largestUnit: "days" }).days;
   const offset = Math.floor(Math.random() * (days + 1));
 

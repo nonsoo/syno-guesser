@@ -1,5 +1,6 @@
 import type {
   GameStatisticsActions,
+  GameStatisticsStore,
   GameStatisticsState,
 } from "./GameStatisticsStore.types";
 
@@ -13,7 +14,7 @@ import { generateUpdatedWinStreak } from "./GameStatisticsStore.helpers";
 export const createGameStatisticsStore = (
   hasAccount = false,
   offsetDate: number,
-) => {
+): GameStatisticsStore => {
   if (hasAccount) return null;
 
   const initialState: GameStatisticsState = {

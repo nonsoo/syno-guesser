@@ -1,15 +1,14 @@
 import Link from "next/link";
 
+import Alert from "@/Components/Alert";
 import Countdown from "@/Components/Countdown";
+import GameStats from "@/Components/gameStats";
 import styles from "@/styles/wingame.module.css";
 import { CLUELESS_ARCHIVE_MODAL_ID } from "@/utils/constants/id-constants";
 import { GetGameContext } from "@/utils/context/GameContext";
 import { shareClueless } from "@/utils/helpers/share-clueless";
 import useCopyToClipboard from "@/utils/hooks/use-copy-to-clipboard";
 import { EndgameProps } from "@/utils/types/projectTypes";
-
-import Alert from "../../Components/Alert";
-import GameStats from "../../Components/gameStats";
 
 const EndGame = ({
   secretWord,

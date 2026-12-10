@@ -11,7 +11,7 @@ export const isGuessInWordLst = (
   synonyms: Synonyms,
   triggerWords: string[],
   theme: WordListTheme,
-) =>
+): boolean =>
   !availableHints.includes(guess.toLowerCase()) &&
   !triggerWords.includes(guess.toLowerCase()) &&
   !synonyms.includes(guess.toLowerCase()) &&

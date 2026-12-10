@@ -22,7 +22,9 @@ const generateBoxes = (guesses: UserGuessLst[], isWin: boolean) => {
   return boxes.join("");
 };
 
-export const shareClueless = (gameStore: StoreApi<GameState & GameActions>) => {
+export const shareClueless = (
+  gameStore: StoreApi<GameState & GameActions>,
+): string => {
   const {
     guessLst,
     synonyms,

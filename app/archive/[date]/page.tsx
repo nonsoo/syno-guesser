@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { Suspense } from "react";
 
 import ArchivedGame from "./ArchivedGamed";
@@ -7,7 +9,7 @@ interface Props {
   params: Promise<{ date: string }>;
 }
 
-export async function generateMetadata() {
+export async function generateMetadata(): Promise<Metadata> {
   const title = "Clueless Words | Daily word game with Synonyms | Archive";
   return {
     title,

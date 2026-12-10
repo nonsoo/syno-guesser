@@ -65,29 +65,15 @@ Use this order to reduce mistakes and duplicate effort:
 
 ## Code Standards
 
-- Language and types:
-  - Use TypeScript for all new logic.
-  - Prefer explicit types at module boundaries and exported APIs.
-  - Avoid `any`; use union types or generics where possible.
-- React and Next.js:
-  - Prefer functional components and hooks.
-  - Keep server/client boundaries clear in App Router code.
-  - Avoid unnecessary re-renders; derive state when possible.
-- State and business logic:
-  - Keep UI components lean; place reusable logic in `utils/helpers/` or `utils/store/`.
-  - Centralize game-state mutations in zustand store modules.
-  - Keep date-sensitive logic deterministic and testable.
-- Styling and UI:
-  - Use existing CSS module patterns in `styles/`.
-  - Reuse established component styles and naming conventions.
-- Testing:
-  - Add or update tests for every behavioral change.
-  - Prefer unit tests for store/helper logic and integration tests for page flows.
-  - Keep tests deterministic (mock time/data when needed).
-- Imports and structure:
-  - Prefer `@/*` path aliases where they improve clarity.
-  - Keep files cohesive; avoid large mixed-responsibility modules.
-  - Remove dead code and unused exports in touched files.
+`npm run lint` is the enforceable source of coding standards. ESLint combines the
+TypeScript, React, React Hooks, and Next.js rules with repository-specific rules
+in `utils/eslint/rules/`. Add or update lint rules there when a standard has no
+existing ESLint rule; cover each custom rule with a test.
+
+Use the lint, typecheck, and test scripts above when validating changes. Keep
+review judgment for requirements that cannot be reliably checked statically,
+such as whether a module has a cohesive responsibility or a behavior change has
+the right level of test coverage.
 
 ## Notes
 

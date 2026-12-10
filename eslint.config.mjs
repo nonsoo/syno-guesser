@@ -11,6 +11,11 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint, { parser } from "typescript-eslint";
 
 import nextPlugin from "@next/eslint-plugin-next";
+import noLiveClockInTests from "./utils/eslint/rules/no-live-clock-in-tests.mjs";
+import noReactClassComponents from "./utils/eslint/rules/no-react-class-components.mjs";
+import preferProjectAlias from "./utils/eslint/rules/prefer-project-alias.mjs";
+import projectCssModules from "./utils/eslint/rules/project-css-modules.mjs";
+import zustandStoreBoundaries from "./utils/eslint/rules/zustand-store-boundaries.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -43,13 +48,24 @@ export default defineConfig([
       },
     },
     plugins: {
+      "@typescript-eslint": tseslint.plugin,
       perfectionist,
       react,
       "@next/next": nextPlugin,
       "react-hooks": reactHooks,
+      syno: {
+        rules: {
+          "no-live-clock-in-tests": noLiveClockInTests,
+          "no-react-class-components": noReactClassComponents,
+          "prefer-project-alias": preferProjectAlias,
+          "project-css-modules": projectCssModules,
+          "zustand-store-boundaries": zustandStoreBoundaries,
+        },
+      },
     },
     extends: [tseslint.configs.recommended, prettier],
     rules: {
+      ...reactHooks.configs.recommended.rules,
       "block-scoped-var": "error",
       "default-case-last": "error",
       eqeqeq: "error",
@@ -63,6 +79,13 @@ export default defineConfig([
       "prefer-object-spread": "warn",
       "no-undef-init": "warn",
       "@typescript-eslint/no-require-imports": "error",
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "syno/no-live-clock-in-tests": "error",
+      "syno/no-react-class-components": "error",
+      "syno/prefer-project-alias": "error",
+      "syno/project-css-modules": "error",
+      "syno/zustand-store-boundaries": "error",
       "@typescript-eslint/naming-convention": [
         "error",
         {
@@ -149,6 +172,12 @@ export default defineConfig([
       ],
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs["core-web-vitals"].rules,
+    },
+  },
+  {
+    files: ["**/*.tsx"],
+    rules: {
+      "@typescript-eslint/explicit-module-boundary-types": "off",
     },
   },
 ]);
