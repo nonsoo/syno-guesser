@@ -115,13 +115,18 @@
 
 .PackList {
   display: grid;
+  grid-template-columns: repeat(2, minmax(200px, 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
+  padding-block: 0.5rem;
   list-style: none;
+  max-height: 350px;
+  overflow-y: scroll;
 }
 
 .PackLink {
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
@@ -162,11 +167,7 @@
   align-items: center;
   gap: 0.45rem;
   margin-top: 0.35rem;
-  color: color-mix(
-    in srgb,
-    var(--col-acc-prmy) 82%,
-    var(--col-text-prmy)
-  );
+  color: color-mix(in srgb, var(--col-acc-prmy) 82%, var(--col-text-prmy));
   font-weight: var(--fw-sec);
 }
 

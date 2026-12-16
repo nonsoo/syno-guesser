@@ -11,7 +11,11 @@ import { WORD_PACKS_MODAL_ID } from "@/utils/constants/id-constants";
 import { wordListThemes } from "@/utils/constants/word-lists";
 
 const availableWordPacks = Object.entries(wordListThemes).filter(
-  ([theme]) => theme !== "random-list",
+  ([theme, { startDate }]) => {
+    const today = Temporal.Now.plainDateISO();
+    const isBefore = Temporal.PlainDate.compare(today, startDate) >= 0;
+    return theme !== "random-list" && isBefore;
+  },
 );
 
 const WordPacks = () => {
