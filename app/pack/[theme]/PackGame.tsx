@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import DailyGame from "@/app/components/DailyGame";
 import InvalidWordListTheme from "@/app/components/InvalidWordListTheme";
+import DateForm from "@/Components/Modals/CluelessArchive/DateForm";
 import {
   resolveWordListTheme,
   wordListThemes,
@@ -23,11 +24,11 @@ const PackGame = async ({ params }: Props) => {
   const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
   if (theme !== "random-list") {
     const { startDate, endDate } = wordListThemes[theme];
-    if (
-      Temporal.PlainDate.compare(today, startDate) < 0 ||
-      (endDate && Temporal.PlainDate.compare(today, endDate) > 0)
-    ) {
+    if (Temporal.PlainDate.compare(today, startDate) < 0) {
       redirect("/");
+    }
+    if (endDate && Temporal.PlainDate.compare(today, endDate) > 0) {
+      return <DateForm initialTheme={theme} />;
     }
   }
 

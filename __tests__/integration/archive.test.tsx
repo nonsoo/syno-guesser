@@ -248,21 +248,31 @@ describe("Archive Game Integration Tests", () => {
       },
     );
 
-    it.each(["2026-12-24", "2027-02-02"])(
-      "should use the random list when the theme is outside its dates (%s)",
-      async (date) => {
-        vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
+    it("should redirect before the Winter pack starts", async () => {
+      vi.setSystemTime(new Date("2026-12-24T12:00:00-05:00"));
 
-        const page = await PackGame({
+      await expect(
+        PackGame({
           params: Promise.resolve({ theme: "winter-2026" }),
-        });
+        }),
+      ).rejects.toThrow("NEXT_REDIRECT");
+      expect(redirect).toHaveBeenCalledWith("/");
+    });
 
-        expect(page).toMatchObject({ props: { theme: "random-list" } });
-      },
-    );
+    it("should show the date picker after the Winter pack ends", async () => {
+      vi.setSystemTime(new Date("2027-02-02T12:00:00-05:00"));
+
+      const page = await PackGame({
+        params: Promise.resolve({ theme: "winter-2026" }),
+      });
+
+      expect(page).toMatchObject({
+        props: { initialTheme: "winter-2026" },
+      });
+    });
 
     it("should serve the Winter pack at its start and end dates", async () => {
-      for (const date of ["2026-12-25", "2027-02-01"]) {
+      for (const date of ["2026-12-25", "2027-01-02"]) {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
         const page = await PackGame({

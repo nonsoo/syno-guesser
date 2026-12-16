@@ -17,12 +17,25 @@ import {
 } from "@/utils/constants/word-lists";
 import { GAME_TIME_ZONE, getRandomDateByDay } from "@/utils/helpers/dates";
 
-const DateForm = () => {
+interface DateFormProps {
+  initialTheme?: WordListTheme;
+}
+
+const DateForm = ({ initialTheme = "random-list" }: DateFormProps) => {
   const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
   const yesterday = today.subtract({ days: 1 });
   const [selectedTheme, setSelectedTheme] =
-    useState<WordListTheme>("random-list");
-  const [selectedDate, setSelectedDate] = useState(yesterday);
+    useState<WordListTheme>(initialTheme);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const { startDate, endDate } = wordListThemes[initialTheme];
+    if (Temporal.PlainDate.compare(yesterday, startDate) < 0) {
+      return startDate;
+    }
+    if (endDate && Temporal.PlainDate.compare(yesterday, endDate) > 0) {
+      return endDate;
+    }
+    return yesterday;
+  });
   const { startDate: fromDate, endDate } = wordListThemes[selectedTheme];
   const toDate =
     endDate && Temporal.PlainDate.compare(endDate, yesterday) < 0
