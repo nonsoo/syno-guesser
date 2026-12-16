@@ -203,6 +203,18 @@ describe("Archive Game Integration Tests", () => {
       );
     });
 
+    it("should reset the game when the archived word pack changes", async () => {
+      vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
+      const params = Promise.resolve({ date: "2026-11-27" });
+      const winterGame = await ArchivedGame({
+        params,
+        searchParams: Promise.resolve({ pack: "winter-2026" }),
+      });
+      const randomGame = await ArchivedGame({ params });
+
+      expect(winterGame.key).not.toBe(randomGame.key);
+    });
+
     it("should notify and return to the daily game for an unknown archive word pack", async () => {
       const params = Promise.resolve({ date: "2024-06-15" });
       const searchParams = Promise.resolve({ pack: "unknown-pack" });

@@ -55,7 +55,12 @@ const ArchivedGame = async (props: Props) => {
   });
 
   return (
-    <GameProvider initialState={initialState} hasAccount={false} theme={theme}>
+    <GameProvider
+      key={`${archivedDate.toString()}-${theme}`}
+      initialState={initialState}
+      hasAccount={false}
+      theme={theme}
+    >
       <Game triggerWords={triggerWords} />
     </GameProvider>
   );
