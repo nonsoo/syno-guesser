@@ -13,6 +13,7 @@ const { mockRouter } = vi.hoisted(() => ({
 }));
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
+import ArchivePage from "@/app/archive/[date]/page";
 import DailyGame from "@/app/components/DailyGame";
 import PackGame from "@/app/pack/[theme]/PackGame";
 import { mockGame } from "@/utils/mocks/game.mock";
@@ -88,6 +89,23 @@ describe("Archive Game Integration Tests", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("forwards search params to the archived game component", async () => {
+    const searchParams = Promise.resolve({ pack: "winter-2026" });
+
+    const page = await ArchivePage({
+      params: Promise.resolve({ date: "2026-12-25" }),
+      searchParams,
+    });
+
+    expect(page).toMatchObject({
+      props: {
+        children: {
+          props: { searchParams },
+        },
+      },
+    });
   });
 
   describe("Date validation", () => {

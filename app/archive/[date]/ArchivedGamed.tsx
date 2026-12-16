@@ -10,13 +10,23 @@ import { isValidArchivedWordListDate } from "@/utils/helpers/newDay";
 
 interface Props {
   params: Promise<{ date: string }>;
-  searchParams?: Promise<{ pack?: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 const ArchivedGame = async (props: Props) => {
   const { date } = await props.params;
-  const searchParams = props.searchParams ? await props.searchParams : {};
-  const theme = resolveWordListTheme(searchParams.pack);
+  const { pack } = (await props.searchParams) || {};
+
+  const theme = Array.isArray(pack) ? null : resolveWordListTheme(pack);
+
+  console.log(
+    "ArchivedGame: date:",
+    date,
+    "theme:",
+    theme,
+    "searchParams:",
+    pack,
+  );
 
   if (theme === null) {
     return <InvalidWordListTheme />;

@@ -8,6 +8,7 @@ import ArchivedGame from "./ArchivedGamed";
 
 interface Props {
   params: Promise<{ date: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const RootPage = async (props: Props) => {
   return (
     <Suspense fallback={<GameLoadingFallback />}>
-      <ArchivedGame params={props.params} />
+      <ArchivedGame
+        params={props.params}
+        searchParams={props.searchParams}
+      />
     </Suspense>
   );
 };
