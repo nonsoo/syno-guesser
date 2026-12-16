@@ -7,7 +7,7 @@ import "@testing-library/jest-dom";
 import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
-import WordPackPage from "@/app/word-pack/[theme]/page";
+import RootPage from "@/app/page";
 import { mockGame } from "@/utils/mocks/game.mock";
 
 // Mock next/navigation
@@ -171,20 +171,16 @@ describe("Archive Game Integration Tests", () => {
       );
     });
 
-    it("should redirect when the archive word pack is unknown", async () => {
+    it("should use the random list when the archive word pack is unknown", async () => {
       const params = Promise.resolve({ date: "2024-06-15" });
       const searchParams = Promise.resolve({ pack: "unknown-pack" });
 
-      try {
-        await ArchivedGame({ params, searchParams });
-      } catch (error: unknown) {
-        if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-          expect(redirect).toHaveBeenCalledWith("/");
-          return;
-        }
-        throw error;
-      }
-      throw new Error("Expected redirect to throw");
+      render(await ArchivedGame({ params, searchParams }));
+
+      expect(setupGame).toHaveBeenCalledWith(
+        Temporal.PlainDate.from("2024-06-15"),
+        "random-list",
+      );
     });
 
     it.each(["2026-12-24", "2027-02-02"])(
@@ -208,15 +204,20 @@ describe("Archive Game Integration Tests", () => {
     );
 
     it.each(["2026-12-24", "2027-02-02"])(
-      "should redirect to the random list when /word-pack is outside its dates (%s)",
+      "should use the random list when the theme is outside its dates (%s)",
       async (date) => {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
-        await expect(
-          WordPackPage({ params: Promise.resolve({ theme: "winter-2026" }) }),
-        ).rejects.toThrow("NEXT_REDIRECT");
+        render(
+          await RootPage({
+            searchParams: Promise.resolve({ theme: "winter-2026" }),
+          }),
+        );
 
-        expect(redirect).toHaveBeenCalledWith("/");
+        expect(setupGame).toHaveBeenCalledWith(
+          Temporal.PlainDate.from(date),
+          "random-list",
+        );
       },
     );
 
@@ -225,8 +226,8 @@ describe("Archive Game Integration Tests", () => {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
         render(
-          await WordPackPage({
-            params: Promise.resolve({ theme: "winter-2026" }),
+          await RootPage({
+            searchParams: Promise.resolve({ theme: "winter-2026" }),
           }),
         );
       }
@@ -240,6 +241,21 @@ describe("Archive Game Integration Tests", () => {
         2,
         Temporal.PlainDate.from("2027-02-01"),
         "winter-2026",
+      );
+    });
+
+    it("should use the random list for an unknown theme", async () => {
+      vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
+
+      render(
+        await RootPage({
+          searchParams: Promise.resolve({ theme: "unknown-pack" }),
+        }),
+      );
+
+      expect(setupGame).toHaveBeenCalledWith(
+        Temporal.PlainDate.from("2027-01-10"),
+        "random-list",
       );
     });
 

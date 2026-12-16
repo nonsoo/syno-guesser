@@ -31,9 +31,9 @@ export const isWordListTheme = (
 
 export const resolveWordListTheme = (
   theme?: string,
-): keyof typeof wordListThemes | null => {
+): keyof typeof wordListThemes => {
   if (theme === undefined) return "random-list";
-  return isWordListTheme(theme) ? theme : null;
+  return isWordListTheme(theme) ? theme : "random-list";
 };
 
 const createWordListSetMap = (obj: WordListThemes): WordListSetMap => {
