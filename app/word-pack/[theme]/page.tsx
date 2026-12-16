@@ -3,16 +3,25 @@ import { connection } from "next/server";
 
 import Game from "@/app/components/Game";
 import { setupGame } from "@/app/server-helpers/setupGame";
-import { wordListThemes } from "@/utils/constants/word-lists";
+import {
+  resolveWordListTheme,
+  wordListThemes,
+} from "@/utils/constants/word-lists";
 import GameProvider from "@/utils/context/GameContext";
 import { GAME_TIME_ZONE } from "@/utils/helpers/dates";
 
 export const instant = false;
 
-const theme = "winter-2026";
+interface Props {
+  params: Promise<{ theme: string }>;
+}
 
-const WordPackPage = async () => {
+const WordPackPage = async ({ params }: Props) => {
   await connection();
+
+  const { theme: themeParam } = await params;
+  const theme = resolveWordListTheme(themeParam);
+  if (theme === null) redirect("/");
 
   const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
   const { startDate, endDate } = wordListThemes[theme];

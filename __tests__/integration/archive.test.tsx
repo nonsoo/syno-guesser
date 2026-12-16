@@ -7,7 +7,7 @@ import "@testing-library/jest-dom";
 import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
-import WordPackPage from "@/app/word-pack/page";
+import WordPackPage from "@/app/word-pack/[theme]/page";
 import { mockGame } from "@/utils/mocks/game.mock";
 
 // Mock next/navigation
@@ -212,7 +212,9 @@ describe("Archive Game Integration Tests", () => {
       async (date) => {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
-        await expect(WordPackPage()).rejects.toThrow("NEXT_REDIRECT");
+        await expect(
+          WordPackPage({ params: Promise.resolve({ theme: "winter-2026" }) }),
+        ).rejects.toThrow("NEXT_REDIRECT");
 
         expect(redirect).toHaveBeenCalledWith("/");
       },
@@ -222,7 +224,11 @@ describe("Archive Game Integration Tests", () => {
       for (const date of ["2026-12-25", "2027-02-01"]) {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
-        render(await WordPackPage());
+        render(
+          await WordPackPage({
+            params: Promise.resolve({ theme: "winter-2026" }),
+          }),
+        );
       }
 
       expect(setupGame).toHaveBeenNthCalledWith(
