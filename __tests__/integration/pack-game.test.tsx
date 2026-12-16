@@ -32,6 +32,14 @@ describe("Pack game", () => {
     });
     render(page);
 
+    expect(
+      screen.getByRole("heading", { name: "Winter 2026 has ended" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "There are no new words to find in this pack, but you can replay past games from the archive.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Word pack")).toHaveValue("winter-2026");
     fireEvent.click(screen.getByRole("button", { name: "Play Archived Game" }));
 
