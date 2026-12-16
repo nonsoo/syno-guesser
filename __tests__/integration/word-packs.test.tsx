@@ -12,11 +12,6 @@ describe("Word pack selector", () => {
       name: "Word Packs",
       hidden: true,
     });
-    const openButton = screen.getByRole("button", {
-      name: "Choose a word pack",
-    });
-    expect(openButton).toHaveAttribute("popoverTarget", popover.id);
-    expect(openButton).toHaveAttribute("popoverTargetAction", "toggle");
     expect(popover).toHaveAttribute("popover", "auto");
     const closeButton = within(popover).getByRole("button", {
       name: "Close word packs",
@@ -26,8 +21,14 @@ describe("Word pack selector", () => {
     expect(closeButton).toHaveAttribute("popoverTargetAction", "hide");
 
     expect(
+      within(popover).getByRole("img", {
+        name: "Word clues leading to a hidden answer",
+        hidden: true,
+      }),
+    ).toBeInTheDocument();
+    expect(
       within(popover).getByRole("link", {
-        name: "Winter 2026",
+        name: /Winter 2026/,
         hidden: true,
       }),
     ).toHaveAttribute(

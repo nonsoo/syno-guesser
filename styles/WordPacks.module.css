@@ -1,14 +1,13 @@
 .Modal {
-  margin: 5em auto;
-  width: min(760px, calc(100vw - 2rem));
-  min-width: 300px;
-  max-width: 760px;
+  position: relative;
+  width: min(940px, calc(100vw - 2rem));
+  max-width: 940px;
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem;
+  padding: 1rem;
   border: none;
-  border-radius: 10px;
+  border-radius: 20px;
   color: var(--col-text-prmy);
   background-color: var(--col-background-prmy);
   box-shadow: var(--box-shadow);
@@ -16,10 +15,12 @@
   animation-name: showModal;
   animation-duration: 0.75s;
   animation-timing-function: cubic-bezier(0.075, 0.82, 0.165, 1);
-  &:popover-open {
-    display: flex;
-    flex-direction: column;
 
+  &:popover-open {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+    gap: clamp(1.5rem, 4vw, 3rem);
     position: fixed;
     inset: 0;
     height: fit-content;
@@ -27,28 +28,89 @@
   }
 
   &::backdrop {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: rgba(0, 0, 0, 0.3);
   }
 }
 
 .CloseBtn {
-  display: block;
-  margin-left: auto;
+  position: absolute;
+  z-index: 1;
+  top: 1.25rem;
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   border: none;
-  background: none;
+  border-radius: 50%;
   color: inherit;
+  background-color: var(--col-background-sec);
   cursor: pointer;
+}
+
+.IllustrationPanel {
+  display: flex;
+  min-height: 34rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 14px;
+  background-color: color-mix(
+    in srgb,
+    var(--col-acc-prmy) 14%,
+    var(--col-background-prmy)
+  );
+}
+
+.Brand {
+  color: var(--col-acc-prmy);
+  font-family: var(--ff-sec);
+  font-size: 1.25rem;
+  font-weight: var(--fw-sec);
+  letter-spacing: 0.02em;
+}
+
+.Illustration {
+  display: block;
+  width: 100%;
+  max-height: 25rem;
+  flex: 1 1 auto;
+}
+
+.IllustrationCaption {
+  font-family: var(--ff-sec);
+  font-size: 1.15rem;
+  font-weight: var(--fw-sec);
+}
+
+.Content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 1.5rem 2rem 0;
+}
+
+.Eyebrow {
+  margin-bottom: 0.4rem;
+  color: var(--col-acc-sec);
+  font-size: 0.8rem;
+  font-weight: var(--fw-sec);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .Title {
   margin: 0;
-  text-align: center;
-  font-size: 1.5rem;
+  font-family: var(--ff-sec);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.1;
 }
 
 .Description {
-  margin: 0.5rem 0 1.5rem;
-  text-align: center;
+  margin: 0.75rem 0 2rem;
+  color: color-mix(in srgb, var(--col-text-prmy) 76%, transparent);
 }
 
 .PackList {
@@ -59,22 +121,24 @@
   list-style: none;
 }
 
-.Pack {
-  display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr);
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  border-radius: 10px;
+.PackLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border: 1px solid var(--col-background-tri);
+  border-radius: 14px;
+  color: inherit;
   background-color: var(--col-background-sec);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
-.PackLink {
-  width: fit-content;
-  color: inherit;
-  font-weight: var(--fw-sec);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+.PackLink:hover {
+  transform: translateY(-2px);
+  border-color: var(--col-acc-prmy);
 }
 
 .PackLink:focus-visible,
@@ -83,19 +147,81 @@
   outline-offset: 3px;
 }
 
-.PackDescription {
-  margin: 0;
+.PackName {
+  font-family: var(--ff-sec);
+  font-size: 1.35rem;
+  font-weight: var(--fw-sec);
 }
 
-@media (max-width: 560px) {
+.PackDescription {
+  line-height: 1.55;
+}
+
+.PackAction {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+  color: color-mix(
+    in srgb,
+    var(--col-acc-prmy) 82%,
+    var(--col-text-prmy)
+  );
+  font-weight: var(--fw-sec);
+}
+
+@media (max-width: 680px) {
   .Modal {
-    padding: 1rem;
-    min-width: 0;
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    padding: 0.5rem;
+
+    &:popover-open {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
   }
 
-  .Pack {
-    grid-template-columns: 1fr;
+  .CloseBtn {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .IllustrationPanel {
+    min-height: 15rem;
     gap: 0.5rem;
+    padding: 1rem;
+    padding-inline-end: 3.5rem;
+  }
+
+  .Brand {
+    font-size: 1.1rem;
+  }
+
+  .Illustration {
+    max-height: 11rem;
+  }
+
+  .IllustrationCaption {
+    font-size: 1rem;
+  }
+
+  .Content {
+    padding: 0.5rem 1rem 1rem;
+  }
+
+  .Description {
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Modal {
+    animation: none;
+  }
+
+  .PackLink {
+    transition: none;
   }
 }
 
