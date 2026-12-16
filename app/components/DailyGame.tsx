@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import {
@@ -22,6 +23,10 @@ const DailyGame = async ({ searchParams }: Props) => {
   const { theme: themeParam } = resolvedSearchParams;
   const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
   let theme = resolveWordListTheme(themeParam);
+
+  if (theme === null) {
+    redirect("/");
+  }
 
   if (theme !== "random-list") {
     const { startDate, endDate } = wordListThemes[theme];
