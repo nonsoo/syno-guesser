@@ -4,11 +4,12 @@ import "@/styles/layout.css";
 import { Nunito } from "next/font/google";
 import Script from "next/script";
 
-import { BookA, History } from "lucide-react";
+import { BookA, History, Library } from "lucide-react";
 import { Toaster } from "sonner";
 
 import CluelessArchive from "@/Components/Modals/CluelessArchive/CluelessArchive";
 import Instructions from "@/Components/Modals/Instructions/Instructions";
+import WordPacks from "@/Components/Modals/WordPacks/WordPacks";
 import styles from "@/styles/Home.module.css";
 import {
   BASE_URL,
@@ -19,6 +20,7 @@ import {
 import {
   CLUELESS_ARCHIVE_MODAL_ID,
   INSTRUCTION_MODAL_ID,
+  WORD_PACKS_MODAL_ID,
 } from "@/utils/constants/id-constants";
 
 const nunito = Nunito({ subsets: ["latin"] });
@@ -104,6 +106,8 @@ export default function RootLayout({
               popoverTarget={INSTRUCTION_MODAL_ID}
               popoverTargetAction="toggle"
               className={styles.HeaderBtn}
+              type="button"
+              aria-label="View instructions"
             >
               <BookA size={30} className={styles.HeaderBtnIcon} />
             </button>
@@ -111,13 +115,25 @@ export default function RootLayout({
               popoverTarget={CLUELESS_ARCHIVE_MODAL_ID}
               popoverTargetAction="toggle"
               className={styles.HeaderBtn}
+              type="button"
+              aria-label="View Clueless Archive"
             >
               <History size={30} className={styles.HeaderBtnIcon} />
+            </button>
+            <button
+              popoverTarget={WORD_PACKS_MODAL_ID}
+              popoverTargetAction="toggle"
+              type="button"
+              className={styles.HeaderBtn}
+              aria-label="Choose a word pack"
+            >
+              <Library size={30} className={styles.HeaderBtnIcon} />
             </button>
           </header>
 
           <Instructions />
           <CluelessArchive />
+          <WordPacks />
 
           {children}
           <Toaster richColors closeButton />

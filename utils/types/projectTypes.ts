@@ -48,6 +48,7 @@ export type StatusColour = "hsl(111, 32%, 38%)" | "hsl(0, 84%, 68%)";
 export type WordListThemeConstant = {
   [key: string]: {
     name: string;
+    description: string;
     themeList: string[];
     startDate: Temporal.PlainDate;
     endDate?: Temporal.PlainDate;

@@ -1,0 +1,109 @@
+.Modal {
+  margin: 5em auto;
+  width: min(760px, calc(100vw - 2rem));
+  min-width: 300px;
+  max-width: 760px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem;
+  border: none;
+  border-radius: 10px;
+  color: var(--col-text-prmy);
+  background-color: var(--col-background-prmy);
+  box-shadow: var(--box-shadow);
+
+  animation-name: showModal;
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.075, 0.82, 0.165, 1);
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+  }
+
+  &::backdrop {
+    background-color: rgba(0, 0, 0, 0.2);
+  }
+}
+
+.CloseBtn {
+  display: block;
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.Title {
+  margin: 0;
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.Description {
+  margin: 0.5rem 0 1.5rem;
+  text-align: center;
+}
+
+.PackList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.Pack {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background-color: var(--col-background-sec);
+}
+
+.PackLink {
+  width: fit-content;
+  color: inherit;
+  font-weight: var(--fw-sec);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.PackLink:focus-visible,
+.CloseBtn:focus-visible {
+  outline: 3px solid var(--col-acc-prmy);
+  outline-offset: 3px;
+}
+
+.PackDescription {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .Modal {
+    padding: 1rem;
+    min-width: 0;
+  }
+
+  .Pack {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
+
+@keyframes showModal {
+  from {
+    transform: translateY(-50px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

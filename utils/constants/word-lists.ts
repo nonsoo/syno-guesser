@@ -11,12 +11,15 @@ import "@/utils/helpers/ensure-temporal";
 const WordLstMap = {
   "random-list": {
     name: "Random List",
+    description: "A broad mix of words from the everyday list.",
     themeList: WordLst,
     startDate: Temporal.PlainDate.from("2022-07-19"),
     endDate: undefined,
   },
   "winter-2026": {
     name: "Winter 2026",
+    description:
+      "A festive collection of words inspired by Christmas and the winter holiday season.",
     themeList: WinterWordLst,
     startDate: Temporal.PlainDate.from("2026-12-25"),
     endDate: Temporal.PlainDate.from("2027-01-02"),
