@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 import DailyGame from "@/app/components/DailyGame";
 import InvalidWordListTheme from "@/app/components/InvalidWordListTheme";
 import {
@@ -12,7 +14,7 @@ interface Props {
 
 const PackGame = async ({ params }: Props) => {
   const { theme: themeParam } = await params;
-  let theme = resolveWordListTheme(themeParam);
+  const theme = resolveWordListTheme(themeParam);
 
   if (theme === null) {
     return <InvalidWordListTheme />;
@@ -25,7 +27,7 @@ const PackGame = async ({ params }: Props) => {
       Temporal.PlainDate.compare(today, startDate) < 0 ||
       (endDate && Temporal.PlainDate.compare(today, endDate) > 0)
     ) {
-      theme = "random-list";
+      redirect("/");
     }
   }
 
