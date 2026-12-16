@@ -2,17 +2,22 @@ import { redirect } from "next/navigation";
 
 import Game from "@/app/components/Game";
 import { setupGame } from "@/app/server-helpers/setupGame";
-import { wordListThemes } from "@/utils/constants/word-lists";
+import {
+  resolveWordListTheme,
+} from "@/utils/constants/word-lists";
 import GameProvider from "@/utils/context/GameContext";
-import { GAME_TIME_ZONE } from "@/utils/helpers/dates";
+import { isValidArchivedWordListDate } from "@/utils/helpers/newDay";
 
 interface Props {
   params: Promise<{ date: string }>;
+  searchParams?: Promise<{ pack?: string }>;
 }
 
 const ArchivedGame = async (props: Props) => {
   const { date } = await props.params;
-  const theme = "random-list";
+  const searchParams = props.searchParams ? await props.searchParams : {};
+  const theme = resolveWordListTheme(searchParams.pack);
+  if (theme === null) redirect("/");
 
   let archivedDate: Temporal.PlainDate;
   try {
@@ -25,21 +30,11 @@ const ArchivedGame = async (props: Props) => {
     redirect("/");
   }
 
-  const isValidArchivedDate =
-    Temporal.PlainDate.compare(
-      archivedDate,
-      Temporal.Now.plainDateISO(GAME_TIME_ZONE),
-    ) < 0 &&
-    Temporal.PlainDate.compare(
-      archivedDate,
-      wordListThemes[theme].startDate,
-    ) > 0;
-
-  if (!isValidArchivedDate) {
+  if (!isValidArchivedWordListDate(archivedDate, theme)) {
     redirect("/");
   }
 
-  const { initialState, triggerWords } = await setupGame(archivedDate);
+  const { initialState, triggerWords } = await setupGame(archivedDate, theme);
 
   return (
     <GameProvider initialState={initialState} hasAccount={false} theme={theme}>

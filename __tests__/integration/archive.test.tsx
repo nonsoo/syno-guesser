@@ -7,6 +7,7 @@ import "@testing-library/jest-dom";
 import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
+import WordPackPage from "@/app/word-pack/page";
 import { mockGame } from "@/utils/mocks/game.mock";
 
 // Mock next/navigation
@@ -14,6 +15,10 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(() => {
     throw new Error("NEXT_REDIRECT");
   }),
+}));
+
+vi.mock("next/server", () => ({
+  connection: vi.fn(),
 }));
 
 // Mock setupGame helper
@@ -147,7 +152,89 @@ describe("Archive Game Integration Tests", () => {
 
       render(await ArchivedGame({ params }));
 
-      expect(setupGame).toHaveBeenCalledWith(expect.any(Temporal.PlainDate));
+      expect(setupGame).toHaveBeenCalledWith(
+        expect.any(Temporal.PlainDate),
+        "random-list",
+      );
+    });
+
+    it("should load an archived date from the selected word pack", async () => {
+      vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
+      const params = Promise.resolve({ date: "2026-12-25" });
+      const searchParams = Promise.resolve({ pack: "winter-2026" });
+
+      render(await ArchivedGame({ params, searchParams }));
+
+      expect(setupGame).toHaveBeenCalledWith(
+        Temporal.PlainDate.from("2026-12-25"),
+        "winter-2026",
+      );
+    });
+
+    it("should redirect when the archive word pack is unknown", async () => {
+      const params = Promise.resolve({ date: "2024-06-15" });
+      const searchParams = Promise.resolve({ pack: "unknown-pack" });
+
+      try {
+        await ArchivedGame({ params, searchParams });
+      } catch (error: unknown) {
+        if (error instanceof Error && error.message === "NEXT_REDIRECT") {
+          expect(redirect).toHaveBeenCalledWith("/");
+          return;
+        }
+        throw error;
+      }
+      throw new Error("Expected redirect to throw");
+    });
+
+    it.each(["2026-12-24", "2027-02-02"])(
+      "should reject %s for the Winter word pack",
+      async (date) => {
+        vi.setSystemTime(new Date("2027-02-03T12:00:00-05:00"));
+        const params = Promise.resolve({ date });
+        const searchParams = Promise.resolve({ pack: "winter-2026" });
+
+        try {
+          await ArchivedGame({ params, searchParams });
+        } catch (error: unknown) {
+          if (error instanceof Error && error.message === "NEXT_REDIRECT") {
+            expect(redirect).toHaveBeenCalledWith("/");
+            return;
+          }
+          throw error;
+        }
+        throw new Error("Expected redirect to throw");
+      },
+    );
+
+    it.each(["2026-12-24", "2027-02-02"])(
+      "should redirect to the random list when /word-pack is outside its dates (%s)",
+      async (date) => {
+        vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
+
+        await expect(WordPackPage()).rejects.toThrow("NEXT_REDIRECT");
+
+        expect(redirect).toHaveBeenCalledWith("/");
+      },
+    );
+
+    it("should serve the Winter pack at its start and end dates", async () => {
+      for (const date of ["2026-12-25", "2027-02-01"]) {
+        vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
+
+        render(await WordPackPage());
+      }
+
+      expect(setupGame).toHaveBeenNthCalledWith(
+        1,
+        Temporal.PlainDate.from("2026-12-25"),
+        "winter-2026",
+      );
+      expect(setupGame).toHaveBeenNthCalledWith(
+        2,
+        Temporal.PlainDate.from("2027-02-01"),
+        "winter-2026",
+      );
     });
 
     it("should pass archivedGame=true to Game component", async () => {
