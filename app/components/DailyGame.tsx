@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import InvalidWordListTheme from "@/app/components/InvalidWordListTheme";
 import {
   resolveWordListTheme,
   wordListThemes,
@@ -25,7 +25,7 @@ const DailyGame = async ({ searchParams }: Props) => {
   let theme = resolveWordListTheme(themeParam);
 
   if (theme === null) {
-    redirect("/");
+    return <InvalidWordListTheme />;
   }
 
   if (theme !== "random-list") {

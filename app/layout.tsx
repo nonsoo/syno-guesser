@@ -5,6 +5,7 @@ import { Nunito } from "next/font/google";
 import Script from "next/script";
 
 import { BookA, History } from "lucide-react";
+import { Toaster } from "sonner";
 
 import CluelessArchive from "@/Components/Modals/CluelessArchive/CluelessArchive";
 import Instructions from "@/Components/Modals/Instructions/Instructions";
@@ -117,6 +118,7 @@ export default function RootLayout({
           <CluelessArchive />
 
           {children}
+          <Toaster richColors closeButton />
         </section>
 
         <Script

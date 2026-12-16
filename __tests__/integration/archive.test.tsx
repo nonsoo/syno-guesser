@@ -1,10 +1,16 @@
 import { redirect } from "next/navigation";
 
+import { render, screen, fireEvent } from "@testing-library/react";
+
 import "@/utils/helpers/ensure-temporal";
 
-import { render, screen, fireEvent } from "@testing-library/react";
+import { toast } from "sonner";
 import "@testing-library/jest-dom";
 import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
+
+const { mockRouter } = vi.hoisted(() => ({
+  mockRouter: { replace: vi.fn() },
+}));
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
 import DailyGame from "@/app/components/DailyGame";
@@ -15,6 +21,11 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(() => {
     throw new Error("NEXT_REDIRECT");
   }),
+  useRouter: () => mockRouter,
+}));
+
+vi.mock("sonner", () => ({
+  toast: { error: vi.fn() },
 }));
 
 vi.mock("next/server", () => ({
@@ -171,16 +182,17 @@ describe("Archive Game Integration Tests", () => {
       );
     });
 
-    it("should use the random list when the archive word pack is unknown", async () => {
+    it("should notify and return to the daily game for an unknown archive word pack", async () => {
       const params = Promise.resolve({ date: "2024-06-15" });
       const searchParams = Promise.resolve({ pack: "unknown-pack" });
 
       render(await ArchivedGame({ params, searchParams }));
 
-      expect(setupGame).toHaveBeenCalledWith(
-        Temporal.PlainDate.from("2024-06-15"),
-        "random-list",
+      expect(toast.error).toHaveBeenCalledWith(
+        "That word pack isn't available.",
       );
+      expect(mockRouter.replace).toHaveBeenCalledWith("/");
+      expect(setupGame).not.toHaveBeenCalled();
     });
 
     it.each(["2026-12-24", "2027-02-02"])(
@@ -244,7 +256,7 @@ describe("Archive Game Integration Tests", () => {
       );
     });
 
-    it("should use the random list for an unknown theme", async () => {
+    it("should notify and return to the daily game for an unknown theme", async () => {
       vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
 
       render(
@@ -253,10 +265,11 @@ describe("Archive Game Integration Tests", () => {
         }),
       );
 
-      expect(setupGame).toHaveBeenCalledWith(
-        Temporal.PlainDate.from("2027-01-10"),
-        "random-list",
+      expect(toast.error).toHaveBeenCalledWith(
+        "That word pack isn't available.",
       );
+      expect(mockRouter.replace).toHaveBeenCalledWith("/");
+      expect(setupGame).not.toHaveBeenCalled();
     });
 
     it("should pass archivedGame=true to Game component", async () => {

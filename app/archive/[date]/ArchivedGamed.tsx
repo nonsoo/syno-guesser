@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import Game from "@/app/components/Game";
+import InvalidWordListTheme from "@/app/components/InvalidWordListTheme";
 import { setupGame } from "@/app/server-helpers/setupGame";
 import { resolveWordListTheme } from "@/utils/constants/word-lists";
 import GameProvider from "@/utils/context/GameContext";
@@ -17,7 +18,7 @@ const ArchivedGame = async (props: Props) => {
   const theme = resolveWordListTheme(searchParams.pack);
 
   if (theme === null) {
-    redirect("/");
+    return <InvalidWordListTheme />;
   }
 
   let archivedDate: Temporal.PlainDate;
