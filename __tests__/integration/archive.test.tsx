@@ -14,6 +14,7 @@ const { mockRouter } = vi.hoisted(() => ({
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
 import DailyGame from "@/app/components/DailyGame";
+import PackGame from "@/app/pack/[theme]/PackGame";
 import { mockGame } from "@/utils/mocks/game.mock";
 
 // Mock next/navigation
@@ -220,16 +221,11 @@ describe("Archive Game Integration Tests", () => {
       async (date) => {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
-        render(
-          await DailyGame({
-            searchParams: Promise.resolve({ theme: "winter-2026" }),
-          }),
-        );
+        const page = await PackGame({
+          params: Promise.resolve({ theme: "winter-2026" }),
+        });
 
-        expect(setupGame).toHaveBeenCalledWith(
-          Temporal.PlainDate.from(date),
-          "random-list",
-        );
+        expect(page).toMatchObject({ props: { theme: "random-list" } });
       },
     );
 
@@ -237,31 +233,20 @@ describe("Archive Game Integration Tests", () => {
       for (const date of ["2026-12-25", "2027-02-01"]) {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
-        render(
-          await DailyGame({
-            searchParams: Promise.resolve({ theme: "winter-2026" }),
-          }),
-        );
-      }
+        const page = await PackGame({
+          params: Promise.resolve({ theme: "winter-2026" }),
+        });
 
-      expect(setupGame).toHaveBeenNthCalledWith(
-        1,
-        Temporal.PlainDate.from("2026-12-25"),
-        "winter-2026",
-      );
-      expect(setupGame).toHaveBeenNthCalledWith(
-        2,
-        Temporal.PlainDate.from("2027-02-01"),
-        "winter-2026",
-      );
+        expect(page).toMatchObject({ props: { theme: "winter-2026" } });
+      }
     });
 
     it("should notify and return to the daily game for an unknown theme", async () => {
       vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
 
       render(
-        await DailyGame({
-          searchParams: Promise.resolve({ theme: "unknown-pack" }),
+        await PackGame({
+          params: Promise.resolve({ theme: "unknown-pack" }),
         }),
       );
 
@@ -270,6 +255,24 @@ describe("Archive Game Integration Tests", () => {
       );
       expect(mockRouter.replace).toHaveBeenCalledWith("/");
       expect(setupGame).not.toHaveBeenCalled();
+    });
+
+    it("should use the theme resolved by the route", async () => {
+      render(await DailyGame({ theme: "winter-2026" }));
+
+      expect(setupGame).toHaveBeenCalledWith(
+        Temporal.PlainDate.from("2025-01-03"),
+        "winter-2026",
+      );
+    });
+
+    it("should use the random list by default", async () => {
+      render(await DailyGame({ theme: "random-list" }));
+
+      expect(setupGame).toHaveBeenCalledWith(
+        Temporal.PlainDate.from("2025-01-03"),
+        "random-list",
+      );
     });
 
     it("should pass archivedGame=true to Game component", async () => {

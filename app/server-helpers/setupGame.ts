@@ -11,7 +11,7 @@ export const setupGame = async (
   date: Temporal.PlainDate,
   theme?: WordListTheme,
 ): Promise<{ initialState: GameState; triggerWords: string[] }> => {
-  const words = await getWordOfTheDay(date, theme ?? "random-list");
+  const words = await getWordOfTheDay(date.toString(), theme ?? "random-list");
 
   const initialSynonyms = generateInitialSynonymsList(words.synonyms);
   const availableHints = randomizeHint(

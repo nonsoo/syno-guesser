@@ -1,16 +1,13 @@
-import { Suspense } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 
 import DailyGame from "./components/DailyGame";
-import GameLoadingFallback from "./components/GameLoadingFallback";
 
-interface Props {
-  searchParams?: Promise<{ theme?: string }>;
-}
+const RootPage = async () => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("word-of-the-day");
 
-const RootPage = ({ searchParams }: Props = {}) => (
-  <Suspense fallback={<GameLoadingFallback />}>
-    <DailyGame searchParams={searchParams} />
-  </Suspense>
-);
+  return <DailyGame theme="random-list" />;
+};
 
 export default RootPage;
