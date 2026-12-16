@@ -1,17 +1,25 @@
 import type { WordListTheme } from "@/utils/types/projectTypes";
 
-import { GAME_TIME_ZONE } from "@/utils/helpers/dates";
+import { cacheLife, cacheTag } from "next/cache";
+
 import generateInitialSynonymsList from "@/utils/helpers/get-initial-synonyms-lst";
 import randomizeHint from "@/utils/helpers/randomizeHints";
 import { GameState } from "@/utils/store/GameStore/gameStore.types";
 
 import { getWordOfTheDay } from "./getWord";
 
-export const setupGame = async (
-  date: Temporal.PlainDate,
-  theme?: WordListTheme,
-): Promise<{ initialState: GameState; triggerWords: string[] }> => {
-  const words = await getWordOfTheDay(date.toString(), theme ?? "random-list");
+export const setupGame = async (config: {
+  gameDate: string;
+  theme: WordListTheme;
+  today: string;
+}): Promise<{ initialState: GameState; triggerWords: string[] }> => {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("word-of-the-day");
+
+  const gameDate = Temporal.PlainDate.from(config.gameDate);
+  const currentDate = Temporal.PlainDate.from(config.today);
+  const words = await getWordOfTheDay(gameDate, config.theme);
 
   const initialSynonyms = generateInitialSynonymsList(words.synonyms);
   const availableHints = randomizeHint(
@@ -29,11 +37,7 @@ export const setupGame = async (
       winState: "none",
       dayOfPlay: words.offsetDate,
     },
-    archivedGame:
-      Temporal.PlainDate.compare(
-        date,
-        Temporal.Now.plainDateISO(GAME_TIME_ZONE),
-      ) !== 0,
+    archivedGame: Temporal.PlainDate.compare(gameDate, currentDate) !== 0,
   } satisfies GameState;
 
   return {

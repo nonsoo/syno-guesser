@@ -12,7 +12,11 @@ interface Props {
 
 const DailyGame = async ({ theme = "random-list" }: Props) => {
   const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
-  const { initialState, triggerWords } = await setupGame(today, theme);
+  const { initialState, triggerWords } = await setupGame({
+    gameDate: today.toString(),
+    theme,
+    today: today.toString(),
+  });
 
   return (
     <GameProvider initialState={initialState} hasAccount={false} theme={theme}>

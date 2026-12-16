@@ -165,8 +165,9 @@ describe("Archive Game Integration Tests", () => {
       render(await ArchivedGame({ params }));
 
       expect(setupGame).toHaveBeenCalledWith(
-        expect.any(Temporal.PlainDate),
+        "2024-06-15",
         "random-list",
+        "2025-01-03",
       );
     });
 
@@ -178,8 +179,9 @@ describe("Archive Game Integration Tests", () => {
       render(await ArchivedGame({ params, searchParams }));
 
       expect(setupGame).toHaveBeenCalledWith(
-        Temporal.PlainDate.from("2026-12-25"),
+        "2026-12-25",
         "winter-2026",
+        "2027-01-10",
       );
     });
 
@@ -261,8 +263,9 @@ describe("Archive Game Integration Tests", () => {
       render(await DailyGame({ theme: "winter-2026" }));
 
       expect(setupGame).toHaveBeenCalledWith(
-        Temporal.PlainDate.from("2025-01-03"),
+        "2025-01-03",
         "winter-2026",
+        "2025-01-03",
       );
     });
 
@@ -270,8 +273,9 @@ describe("Archive Game Integration Tests", () => {
       render(await DailyGame({ theme: "random-list" }));
 
       expect(setupGame).toHaveBeenCalledWith(
-        Temporal.PlainDate.from("2025-01-03"),
+        "2025-01-03",
         "random-list",
+        "2025-01-03",
       );
     });
 

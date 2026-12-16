@@ -5,6 +5,7 @@ import InvalidWordListTheme from "@/app/components/InvalidWordListTheme";
 import { setupGame } from "@/app/server-helpers/setupGame";
 import { resolveWordListTheme } from "@/utils/constants/word-lists";
 import GameProvider from "@/utils/context/GameContext";
+import { GAME_TIME_ZONE } from "@/utils/helpers/dates";
 import { isValidArchivedWordListDate } from "@/utils/helpers/newDay";
 
 interface Props {
@@ -36,7 +37,12 @@ const ArchivedGame = async (props: Props) => {
     redirect("/");
   }
 
-  const { initialState, triggerWords } = await setupGame(archivedDate, theme);
+  const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
+  const { initialState, triggerWords } = await setupGame({
+    gameDate: archivedDate.toString(),
+    theme,
+    today: today.toString(),
+  });
 
   return (
     <GameProvider initialState={initialState} hasAccount={false} theme={theme}>

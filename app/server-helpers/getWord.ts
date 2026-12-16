@@ -4,13 +4,11 @@ import type {
   WordListTheme,
 } from "@/utils/types/projectTypes";
 
-import { cacheLife, cacheTag } from "next/cache";
-
 import fetchData from "@/utils/helpers/fetchData";
 import getWordOftheDay from "@/utils/helpers/newDay";
 
 export const getWordOfTheDay = async (
-  date: string,
+  date: Temporal.PlainDate,
   theme: WordListTheme,
 ): Promise<{
   synonyms: string[];
@@ -18,12 +16,7 @@ export const getWordOfTheDay = async (
   trgWords: string[];
   offsetDate: number;
 }> => {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("word-of-the-day");
-
-  const plainDate = Temporal.PlainDate.from(date);
-  const { wordOfDay, offsetDate } = getWordOftheDay(plainDate, theme);
+  const { wordOfDay, offsetDate } = getWordOftheDay(date, theme);
 
   try {
     const resData = await Promise.all([
