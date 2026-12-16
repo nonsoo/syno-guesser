@@ -11,6 +11,7 @@ import CluelessArchive from "@/Components/Modals/CluelessArchive/CluelessArchive
 import Instructions from "@/Components/Modals/Instructions/Instructions";
 import styles from "@/styles/Home.module.css";
 import {
+  BASE_URL,
   METADATA_TITLE,
   METADATA_DESCRIPTION,
   METADATA_SOCIAL_IMG_URL,
@@ -24,6 +25,7 @@ const nunito = Nunito({ subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
+    metadataBase: new URL(BASE_URL),
     title: METADATA_TITLE,
     description: METADATA_DESCRIPTION,
     openGraph: {
