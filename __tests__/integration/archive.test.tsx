@@ -7,7 +7,7 @@ import "@testing-library/jest-dom";
 import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
-import RootPage from "@/app/page";
+import DailyGame from "@/app/components/DailyGame";
 import { mockGame } from "@/utils/mocks/game.mock";
 
 // Mock next/navigation
@@ -209,7 +209,7 @@ describe("Archive Game Integration Tests", () => {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
         render(
-          await RootPage({
+          await DailyGame({
             searchParams: Promise.resolve({ theme: "winter-2026" }),
           }),
         );
@@ -226,7 +226,7 @@ describe("Archive Game Integration Tests", () => {
         vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
 
         render(
-          await RootPage({
+          await DailyGame({
             searchParams: Promise.resolve({ theme: "winter-2026" }),
           }),
         );
@@ -248,7 +248,7 @@ describe("Archive Game Integration Tests", () => {
       vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
 
       render(
-        await RootPage({
+        await DailyGame({
           searchParams: Promise.resolve({ theme: "unknown-pack" }),
         }),
       );

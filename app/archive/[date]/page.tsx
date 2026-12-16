@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 
 import { Suspense } from "react";
 
+import GameLoadingFallback from "@/app/components/GameLoadingFallback";
+
 import ArchivedGame from "./ArchivedGamed";
-import ArchivedGameLoadingFallback from "./ArchivedGameLoadingFallback";
 
 interface Props {
   params: Promise<{ date: string }>;
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const RootPage = async (props: Props) => {
   return (
-    <Suspense fallback={<ArchivedGameLoadingFallback />}>
+    <Suspense fallback={<GameLoadingFallback />}>
       <ArchivedGame params={props.params} />
     </Suspense>
   );

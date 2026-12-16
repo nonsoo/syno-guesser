@@ -3,7 +3,7 @@ import cx from "clsx";
 import MyLives from "@/Components/myLives";
 import styles from "@/styles/Home.module.css";
 
-const ArchivedGameLoadingFallback = () => {
+const GameLoadingFallback = () => {
   return (
     <section className={cx([styles.GuesserCon, styles["GuesserCon--loading"]])}>
       <section className={styles.syno}>
@@ -47,4 +47,4 @@ const ArchivedGameLoadingFallback = () => {
   );
 };
 
-export default ArchivedGameLoadingFallback;
+export default GameLoadingFallback;
