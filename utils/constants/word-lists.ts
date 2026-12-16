@@ -19,7 +19,7 @@ const WordLstMap = {
     name: "Winter 2026",
     themeList: WinterWordLst,
     startDate: Temporal.PlainDate.from("2026-12-25"),
-    endDate: Temporal.PlainDate.from("2027-02-01"),
+    endDate: Temporal.PlainDate.from("2027-01-02"),
   },
 } as const satisfies WordListThemeConstant;
 
@@ -33,6 +33,7 @@ export const resolveWordListTheme = (
   theme?: string,
 ): keyof typeof wordListThemes | null => {
   if (theme === undefined) return "random-list";
+
   return isWordListTheme(theme) ? theme : null;
 };
 

@@ -19,15 +19,6 @@ const ArchivedGame = async (props: Props) => {
 
   const theme = Array.isArray(pack) ? null : resolveWordListTheme(pack);
 
-  console.log(
-    "ArchivedGame: date:",
-    date,
-    "theme:",
-    theme,
-    "searchParams:",
-    pack,
-  );
-
   if (theme === null) {
     return <InvalidWordListTheme />;
   }
