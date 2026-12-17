@@ -182,11 +182,11 @@ describe("Archive Game Integration Tests", () => {
 
       render(await ArchivedGame({ params }));
 
-      expect(setupGame).toHaveBeenCalledWith(
-        "2024-06-15",
-        "random-list",
-        "2025-01-03",
-      );
+      expect(setupGame).toHaveBeenCalledWith({
+        gameDate: "2024-06-15",
+        theme: "random-list",
+        today: "2025-01-03",
+      });
     });
 
     it("should load an archived date from the selected word pack", async () => {
@@ -196,16 +196,16 @@ describe("Archive Game Integration Tests", () => {
 
       render(await ArchivedGame({ params, searchParams }));
 
-      expect(setupGame).toHaveBeenCalledWith(
-        "2026-12-25",
-        "winter-2026",
-        "2027-01-10",
-      );
+      expect(setupGame).toHaveBeenCalledWith({
+        gameDate: "2026-12-25",
+        theme: "winter-2026",
+        today: "2027-01-10",
+      });
     });
 
     it("should reset the game when the archived word pack changes", async () => {
       vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
-      const params = Promise.resolve({ date: "2026-11-27" });
+      const params = Promise.resolve({ date: "2026-12-25" });
       const winterGame = await ArchivedGame({
         params,
         searchParams: Promise.resolve({ pack: "winter-2026" }),
@@ -266,9 +266,9 @@ describe("Archive Game Integration Tests", () => {
         params: Promise.resolve({ theme: "winter-2026" }),
       });
 
-      expect(page).toMatchObject({
-        props: { initialTheme: "winter-2026" },
-      });
+      render(page);
+
+      expect(screen.getByLabelText("Word pack")).toHaveValue("winter-2026");
     });
 
     it("should serve the Winter pack at its start and end dates", async () => {
@@ -302,21 +302,21 @@ describe("Archive Game Integration Tests", () => {
     it("should use the theme resolved by the route", async () => {
       render(await DailyGame({ theme: "winter-2026" }));
 
-      expect(setupGame).toHaveBeenCalledWith(
-        "2025-01-03",
-        "winter-2026",
-        "2025-01-03",
-      );
+      expect(setupGame).toHaveBeenCalledWith({
+        gameDate: "2025-01-03",
+        theme: "winter-2026",
+        today: "2025-01-03",
+      });
     });
 
     it("should use the random list by default", async () => {
       render(await DailyGame({ theme: "random-list" }));
 
-      expect(setupGame).toHaveBeenCalledWith(
-        "2025-01-03",
-        "random-list",
-        "2025-01-03",
-      );
+      expect(setupGame).toHaveBeenCalledWith({
+        gameDate: "2025-01-03",
+        theme: "random-list",
+        today: "2025-01-03",
+      });
     });
 
     it("should pass archivedGame=true to Game component", async () => {
