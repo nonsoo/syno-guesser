@@ -12,6 +12,7 @@ import DateSelector from "@/Components/DateSelector/DateSelector";
 import styles from "@/styles/CluelessArchive.module.css";
 import { CLUELESS_ARCHIVE_MODAL_ID } from "@/utils/constants/id-constants";
 import {
+  getAvailableWordPacks,
   isWordListTheme,
   wordListThemes,
 } from "@/utils/constants/word-lists";
@@ -23,6 +24,7 @@ interface DateFormProps {
 
 const DateForm = ({ initialTheme = "random-list" }: DateFormProps) => {
   const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
+  const availableWordPacks = getAvailableWordPacks(today);
   const yesterday = today.subtract({ days: 1 });
   const [selectedTheme, setSelectedTheme] =
     useState<WordListTheme>(initialTheme);
@@ -41,8 +43,7 @@ const DateForm = ({ initialTheme = "random-list" }: DateFormProps) => {
     endDate && Temporal.PlainDate.compare(endDate, yesterday) < 0
       ? endDate
       : yesterday;
-  const hasArchivedDates =
-    Temporal.PlainDate.compare(fromDate, toDate) <= 0;
+  const hasArchivedDates = Temporal.PlainDate.compare(fromDate, toDate) <= 0;
 
   const formattedDate = selectedDate.toString();
 
@@ -73,22 +74,25 @@ const DateForm = ({ initialTheme = "random-list" }: DateFormProps) => {
 
   return (
     <form className={styles.Modal__form}>
-      <label>
+      <label className={styles.Modal__label}>
         Word pack{" "}
         <select
+          className={styles.Modal__select}
           value={selectedTheme}
           onChange={(event) => {
             const theme = event.target.value;
             if (isWordListTheme(theme)) handleThemeChange(theme);
           }}
         >
-          {Object.entries(wordListThemes).map(([theme, { name }]) => (
+          <option value="random-list">{wordListThemes["random-list"].name}</option>
+          {availableWordPacks.map(([theme, { name }]) => (
             <option key={theme} value={theme}>
               {name}
             </option>
           ))}
         </select>
       </label>
+
       {hasArchivedDates ? (
         <>
           <DateSelector
