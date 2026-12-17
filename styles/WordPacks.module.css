@@ -125,6 +125,15 @@
   overflow-y: scroll;
 }
 
+.EmptyState {
+  grid-column: 1 / -1;
+  padding: 1.25rem;
+  border: 1px solid var(--col-background-tri);
+  border-radius: 14px;
+  color: color-mix(in srgb, var(--col-text-prmy) 76%, transparent);
+  text-align: center;
+}
+
 .PackLink {
   height: 100%;
   display: flex;

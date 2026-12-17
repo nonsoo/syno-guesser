@@ -1,8 +1,18 @@
 import { render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import WordPacks from "@/Components/Modals/WordPacks/WordPacks";
+let WordPacks: typeof import("@/Components/Modals/WordPacks/WordPacks").default;
+
+beforeAll(async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-25T12:00:00"));
+  WordPacks = (await import("@/Components/Modals/WordPacks/WordPacks")).default;
+});
+
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 describe("Word pack selector", () => {
   it("lists themed packs with descriptions and excludes the random list", () => {

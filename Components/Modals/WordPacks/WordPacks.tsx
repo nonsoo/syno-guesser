@@ -169,21 +169,27 @@ const WordPacks = () => {
         </p>
 
         <ul className={styles.PackList}>
-          {availableWordPacks.map(([theme, { name, description }]) => (
-            <li key={theme}>
-              <Link
-                className={styles.PackLink}
-                href={`/pack/${theme}`}
-                onClick={() => popoverRef.current?.hidePopover()}
-              >
-                <span className={styles.PackName}>{name}</span>
-                <span className={styles.PackDescription}>{description}</span>
-                <span className={styles.PackAction}>
-                  Play this pack <ArrowRight size={18} aria-hidden="true" />
-                </span>
-              </Link>
+          {availableWordPacks.length === 0 ? (
+            <li className={styles.EmptyState}>
+              No available word packs at the moment.
             </li>
-          ))}
+          ) : (
+            availableWordPacks.map(([theme, { name, description }]) => (
+              <li key={theme}>
+                <Link
+                  className={styles.PackLink}
+                  href={`/pack/${theme}`}
+                  onClick={() => popoverRef.current?.hidePopover()}
+                >
+                  <span className={styles.PackName}>{name}</span>
+                  <span className={styles.PackDescription}>{description}</span>
+                  <span className={styles.PackAction}>
+                    Play this pack <ArrowRight size={18} aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            ))
+          )}
         </ul>
       </div>
     </section>
