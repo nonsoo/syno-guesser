@@ -1,6 +1,7 @@
 import type { WordListTheme } from "../types/projectTypes";
 
 import { wordListThemes } from "../constants/word-lists";
+import { GAME_TIME_ZONE } from "./dates";
 
 export const getOffsetDay = (
   baseLineDate: Temporal.PlainDate,
@@ -8,6 +9,22 @@ export const getOffsetDay = (
 ): number => {
   return Math.abs(
     baseLineDate.until(currDate, { largestUnit: "days" }).days,
+  );
+};
+
+export const isValidArchivedWordListDate = (
+  date: Temporal.PlainDate,
+  theme: WordListTheme,
+): boolean => {
+  const { startDate, endDate } = wordListThemes[theme];
+
+  return (
+    Temporal.PlainDate.compare(
+      date,
+      Temporal.Now.plainDateISO(GAME_TIME_ZONE),
+    ) < 0 &&
+    Temporal.PlainDate.compare(date, startDate) >= 0 &&
+    (!endDate || Temporal.PlainDate.compare(date, endDate) <= 0)
   );
 };
 
