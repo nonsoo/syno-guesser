@@ -1,7 +1,7 @@
 export const BASE_URL =
   process.env.NODE_ENV !== "development"
     ? "https://www.cluelesswords.com"
-    : "localhost:3000";
+    : "http://localhost:3000";
 
 export const METADATA_TITLE = "Clueless Words | Daily word game with Synonyms";
 

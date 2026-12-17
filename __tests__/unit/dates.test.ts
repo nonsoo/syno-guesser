@@ -7,7 +7,10 @@ import {
   getRandomDateByDay,
   toPickerDate,
 } from "@/utils/helpers/dates";
-import { getOffsetDay } from "@/utils/helpers/newDay";
+import {
+  getOffsetDay,
+  isValidArchivedWordListDate,
+} from "@/utils/helpers/newDay";
 
 describe("date helpers", () => {
   afterEach(() => {
@@ -22,6 +25,44 @@ describe("date helpers", () => {
       ),
     ).toBe(1);
   });
+
+  it.each([
+    ["summer-2027", "2027-05-31", false],
+    ["summer-2027", "2027-06-01", true],
+    ["summer-2027", "2027-09-05", true],
+    ["summer-2027", "2027-09-06", false],
+    ["halloween-2027", "2027-09-30", false],
+    ["halloween-2027", "2027-10-01", true],
+    ["halloween-2027", "2027-11-01", true],
+    ["halloween-2027", "2027-11-02", false],
+    ["food-and-drink", "2026-12-31", false],
+    ["food-and-drink", "2027-01-01", true],
+    ["food-and-drink", "2027-12-31", true],
+    ["valentines-2027", "2027-01-31", false],
+    ["valentines-2027", "2027-02-01", true],
+    ["valentines-2027", "2027-02-16", true],
+    ["valentines-2027", "2027-02-17", false],
+    ["around-the-world", "2027-01-31", false],
+    ["around-the-world", "2027-02-01", true],
+    ["around-the-world", "2027-12-31", true],
+    ["science-and-space", "2027-01-31", false],
+    ["science-and-space", "2027-02-01", true],
+    ["science-and-space", "2027-12-31", true],
+    ["everyday-objects", "2027-02-28", false],
+    ["everyday-objects", "2027-03-01", true],
+    ["everyday-objects", "2027-12-31", true],
+  ] as const)(
+    "validates the %s pack on %s",
+    (theme, date, isValid) => {
+      vi.spyOn(Temporal.Now, "plainDateISO").mockReturnValue(
+        Temporal.PlainDate.from("2028-01-01"),
+      );
+
+      expect(
+        isValidArchivedWordListDate(Temporal.PlainDate.from(date), theme),
+      ).toBe(isValid);
+    },
+  );
 
   it("returns an inclusive random date within the given range", () => {
     const start = Temporal.PlainDate.from("2024-02-28");
