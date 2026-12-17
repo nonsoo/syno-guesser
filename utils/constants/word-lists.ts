@@ -14,6 +14,7 @@ import SummerWordLst from "@/utils/constants/word-packs/summerWordLst.json";
 import ValentinesWordLst from "@/utils/constants/word-packs/valentinesWordLst.json";
 import WinterWordLst from "@/utils/constants/word-packs/winterWordLst.json";
 import "@/utils/helpers/ensure-temporal";
+import { GAME_TIME_ZONE } from "@/utils/helpers/dates";
 
 const WordLstMap = {
   "random-list": {
@@ -121,10 +122,11 @@ export const createCachedWordListSetMap = (): WordListSetMap => {
   return wordListSetMap;
 };
 
-export const availableWordPacks = Object.entries(wordListThemes).filter(
-  ([theme, { startDate }]) => {
-    const today = Temporal.Now.plainDateISO();
-    const isBefore = Temporal.PlainDate.compare(today, startDate) >= 0;
-    return theme !== "random-list" && isBefore;
-  },
-);
+export const getAvailableWordPacks = (
+  today: Temporal.PlainDate = Temporal.Now.plainDateISO(GAME_TIME_ZONE),
+): Array<[string, (typeof wordListThemes)[keyof typeof wordListThemes]]> =>
+  Object.entries(wordListThemes).filter(
+    ([theme, { startDate }]) =>
+      theme !== "random-list" &&
+      Temporal.PlainDate.compare(today, startDate) >= 0,
+  );

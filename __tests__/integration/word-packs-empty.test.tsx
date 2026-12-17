@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/utils/constants/word-lists", () => ({
   wordListThemes: {},
+  getAvailableWordPacks: () => [],
 }));
 
 import WordPacks from "@/Components/Modals/WordPacks/WordPacks";

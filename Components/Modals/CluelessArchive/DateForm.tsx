@@ -12,7 +12,7 @@ import DateSelector from "@/Components/DateSelector/DateSelector";
 import styles from "@/styles/CluelessArchive.module.css";
 import { CLUELESS_ARCHIVE_MODAL_ID } from "@/utils/constants/id-constants";
 import {
-  availableWordPacks,
+  getAvailableWordPacks,
   isWordListTheme,
   wordListThemes,
 } from "@/utils/constants/word-lists";
@@ -24,6 +24,7 @@ interface DateFormProps {
 
 const DateForm = ({ initialTheme = "random-list" }: DateFormProps) => {
   const today = Temporal.Now.plainDateISO(GAME_TIME_ZONE);
+  const availableWordPacks = getAvailableWordPacks(today);
   const yesterday = today.subtract({ days: 1 });
   const [selectedTheme, setSelectedTheme] =
     useState<WordListTheme>(initialTheme);
@@ -73,25 +74,24 @@ const DateForm = ({ initialTheme = "random-list" }: DateFormProps) => {
 
   return (
     <form className={styles.Modal__form}>
-      {availableWordPacks.length > 0 && (
-        <label className={styles.Modal__label}>
-          Word pack{" "}
-          <select
-            className={styles.Modal__select}
-            value={selectedTheme}
-            onChange={(event) => {
-              const theme = event.target.value;
-              if (isWordListTheme(theme)) handleThemeChange(theme);
-            }}
-          >
-            {availableWordPacks.map(([theme, { name }]) => (
-              <option key={theme} value={theme}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      <label className={styles.Modal__label}>
+        Word pack{" "}
+        <select
+          className={styles.Modal__select}
+          value={selectedTheme}
+          onChange={(event) => {
+            const theme = event.target.value;
+            if (isWordListTheme(theme)) handleThemeChange(theme);
+          }}
+        >
+          <option value="random-list">{wordListThemes["random-list"].name}</option>
+          {availableWordPacks.map(([theme, { name }]) => (
+            <option key={theme} value={theme}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {hasArchivedDates ? (
         <>

@@ -8,10 +8,11 @@ import { ArrowRight, X } from "lucide-react";
 
 import styles from "@/styles/WordPacks.module.css";
 import { WORD_PACKS_MODAL_ID } from "@/utils/constants/id-constants";
-import { availableWordPacks } from "@/utils/constants/word-lists";
+import { getAvailableWordPacks } from "@/utils/constants/word-lists";
 
 const WordPacks = () => {
   const popoverRef = useRef<HTMLElement>(null);
+  const availableWordPacks = getAvailableWordPacks();
 
   return (
     <section
