@@ -120,3 +120,11 @@ export const createCachedWordListSetMap = (): WordListSetMap => {
   }
   return wordListSetMap;
 };
+
+export const availableWordPacks = Object.entries(wordListThemes).filter(
+  ([theme, { startDate }]) => {
+    const today = Temporal.Now.plainDateISO();
+    const isBefore = Temporal.PlainDate.compare(today, startDate) >= 0;
+    return theme !== "random-list" && isBefore;
+  },
+);
