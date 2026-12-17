@@ -8,18 +8,11 @@ import { ArrowRight, X } from "lucide-react";
 
 import styles from "@/styles/WordPacks.module.css";
 import { WORD_PACKS_MODAL_ID } from "@/utils/constants/id-constants";
-import { wordListThemes } from "@/utils/constants/word-lists";
-
-const availableWordPacks = Object.entries(wordListThemes).filter(
-  ([theme, { startDate }]) => {
-    const today = Temporal.Now.plainDateISO();
-    const isBefore = Temporal.PlainDate.compare(today, startDate) >= 0;
-    return theme !== "random-list" && isBefore;
-  },
-);
+import { getAvailableWordPacks } from "@/utils/constants/word-lists";
 
 const WordPacks = () => {
   const popoverRef = useRef<HTMLElement>(null);
+  const availableWordPacks = getAvailableWordPacks();
 
   return (
     <section
