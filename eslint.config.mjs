@@ -3,7 +3,6 @@ import { dirname } from "path";
 import { fileURLToPath } from "url";
 
 import prettier from "eslint-config-prettier";
-import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 
 import { defineConfig, globalIgnores } from "eslint/config";
@@ -50,7 +49,6 @@ export default defineConfig([
     plugins: {
       "@typescript-eslint": tseslint.plugin,
       perfectionist,
-      react,
       "@next/next": nextPlugin,
       "react-hooks": reactHooks,
       syno: {
