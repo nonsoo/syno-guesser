@@ -1,188 +1,174 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import type { GameState } from "@/utils/store/GameStore/gameStore.types";
+
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Game from "@/app/components/Game";
 import GameProvider from "@/utils/context/GameContext";
 import { mockGame } from "@/utils/mocks/game.mock";
 
-const stringWords = ["hello", "you", "test"];
-const word: string = "there";
-const trgWordsLst = ["bob", " Apple", "trigger"];
-
-const initialState = {
+const initialState: GameState = {
   ...mockGame.initialState,
-  wordOfDay: word,
-  synonyms: stringWords,
+  wordOfDay: "there",
+  synonyms: ["hello", "you", "test"],
   availableHints: ["test1"],
-  guessLst: [],
-  myLives: 6,
-  gameState: {
-    ...mockGame.initialState.gameState,
-    status: "in-progress" as const,
-    winState: "none" as const,
-  },
 };
 
-const theme = "random-list";
-
-const renderGame = () =>
-  render(
-    <GameProvider initialState={initialState} hasAccount={false} theme={theme}>
-      <Game triggerWords={trgWordsLst} />
-    </GameProvider>,
-  );
-
-const renderGameWithNoHints = () =>
+const renderGame = (overrides: Partial<GameState> = {}) =>
   render(
     <GameProvider
-      initialState={{
-        ...initialState,
-        availableHints: [],
-      }}
+      initialState={{ ...initialState, ...overrides }}
       hasAccount={false}
-      theme={theme}
+      theme="random-list"
     >
-      <Game triggerWords={trgWordsLst} />
+      <Game triggerWords={mockGame.triggerWords} />
     </GameProvider>,
   );
 
-describe("Test the application for Functionality", () => {
-  describe("testing the game", () => {
-    beforeEach(() => {
-      window.localStorage.clear();
+const guess = (word: string) => {
+  fireEvent.change(screen.getByRole("textbox", { name: "Enter a word" }), {
+    target: { value: word },
+  });
+  fireEvent.submit(screen.getByTestId("formSubmit"));
+};
+
+const newHintButton = () => screen.getByRole("button", { name: "New Hint" });
+const noSynonymsMessage = () =>
+  screen.queryByText(/does not have any synonyms/i);
+
+describe("Playing the game", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-01-03T12:00:00-05:00"));
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows a wrong guess and takes away a life", () => {
+    renderGame();
+
+    guess("apple");
+
+    expect(screen.getByTestId("GuessedWord")).toHaveTextContent("apple");
+    expect(screen.getAllByTestId("liveMeter")).toHaveLength(5);
+  });
+
+  it("warns about an unknown word for three seconds", () => {
+    renderGame();
+
+    guess("sdsdsd");
+
+    act(() => vi.advanceTimersByTime(2999));
+    expect(screen.getByText("Not in word list")).toBeVisible();
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByText("Not in word list")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("liveMeter")).toHaveLength(6);
+  });
+
+  it("reveals another synonym when a hint is taken", () => {
+    renderGame();
+
+    fireEvent.click(newHintButton());
+
+    expect(screen.getByText("test1")).toBeVisible();
+    expect(newHintButton()).toBeDisabled();
+  });
+
+  it("explains when the word has no synonyms to offer", () => {
+    renderGame({ synonyms: [], availableHints: [] });
+
+    expect(newHintButton()).toBeDisabled();
+    expect(noSynonymsMessage()).toBeVisible();
+  });
+
+  it("does not claim there are no synonyms after all hints are revealed", () => {
+    renderGame({
+      synonyms: ["one", "two", "three", "four"],
+      availableHints: [],
     });
-    it("should allow user to submit a guess", () => {
+
+    expect(noSynonymsMessage()).not.toBeInTheDocument();
+  });
+
+  it("shows the winning screen with every guess made", () => {
+    renderGame();
+
+    guess("apple");
+    guess("there");
+
+    expect(screen.getByTestId("winState")).toBeVisible();
+    expect(
+      screen.getAllByTestId("guessEntered").map((node) => node.textContent),
+    ).toEqual(["apple", "there"]);
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("shows the losing screen and the secret word after six wrong guesses", () => {
+    renderGame();
+
+    for (let i = 0; i < 6; i++) guess("apple");
+
+    expect(screen.getByTestId("loseState")).toBeVisible();
+    expect(screen.getByText("there")).toBeVisible();
+  });
+
+  it("offers sharing and statistics for the daily game", () => {
+    renderGame();
+
+    guess("there");
+
+    expect(
+      screen.getByRole("button", { name: "Share my score" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Current Win Streak")).toBeInTheDocument();
+  });
+
+  it("offers more archived games after finishing an archived one", () => {
+    renderGame({ archivedGame: true });
+
+    guess("there");
+
+    expect(
+      screen.getByRole("button", { name: "Another Archived Challenge" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Share my score" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Current Win Streak")).not.toBeInTheDocument();
+  });
+
+  describe("returning to the page", () => {
+    it("restores progress on the same day", () => {
+      const firstVisit = renderGame();
+      guess("apple");
+      firstVisit.unmount();
+
       renderGame();
 
-      const guessInput = screen.getByRole("textbox");
-      const form = screen.getByTestId("formSubmit");
-      fireEvent.change(guessInput, {
-        target: { value: "apple" },
-      });
-
-      fireEvent.submit(form);
-
-      const guessedWord = screen.getByTestId("GuessedWord");
-
-      expect(guessedWord).toBeInTheDocument();
+      expect(screen.getByTestId("GuessedWord")).toHaveTextContent("apple");
+      expect(screen.getAllByTestId("liveMeter")).toHaveLength(5);
     });
 
-    it("should show the user a new synonym when the new hint btn is pressed", () => {
-      renderGame();
+    it.each([
+      [
+        "on a new day",
+        { gameState: { ...initialState.gameState, dayOfPlay: 43 } },
+      ],
+      ["for an archived game", { archivedGame: true }],
+    ])("starts fresh %s", (_, overrides) => {
+      const firstVisit = renderGame();
+      guess("apple");
+      firstVisit.unmount();
 
-      const newHint = screen.getByRole("button", { name: "New Hint" });
+      renderGame(overrides);
 
-      fireEvent.click(newHint);
-
-      const synosLst = screen.getAllByTestId("synos");
-
-      expect(synosLst.length).toEqual(4);
-    });
-
-    it("should disable the New Hint button when no hints remain", () => {
-      renderGameWithNoHints();
-
-      const newHint = screen.getByRole("button", { name: "New Hint" });
-
-      expect(newHint).toBeDisabled();
-    });
-
-    it("should show a no-hints disclaimer when no available hints remain", () => {
-      renderGameWithNoHints();
-
-      const disclaimer = screen.getByText(
-        /Looks like the secret word today does not have any synonyms/i,
-      );
-
-      expect(disclaimer).toBeVisible();
-    });
-
-    it("should show the not in word list prompt when a user enters a word that is not in the word list", () => {
-      renderGame();
-
-      const guessInput = screen.getByRole("textbox");
-      const form = screen.getByTestId("formSubmit");
-      fireEvent.change(guessInput, {
-        target: { value: "sdsdsd" },
-      });
-
-      fireEvent.submit(form);
-
-      const alertError = screen.getByText(/Not in word list/i);
-
-      expect(alertError).toBeVisible();
-    });
-
-    it("should show the user that they have won the game", () => {
-      renderGame();
-
-      const guessInput = screen.getByRole("textbox");
-      const form = screen.getByTestId("formSubmit");
-      fireEvent.change(guessInput, {
-        target: { value: word },
-      });
-
-      fireEvent.submit(form);
-
-      const winScreen = screen.getByTestId("winState");
-
-      expect(winScreen).toBeVisible();
-    });
-
-    it("should show if the user has lost the game", () => {
-      renderGame();
-
-      const guessInput = screen.getByRole("textbox");
-      const form = screen.getByTestId("formSubmit");
-
-      for (let i = 0; i < 6; i++) {
-        fireEvent.change(guessInput, {
-          target: { value: "apple" },
-        });
-
-        fireEvent.submit(form);
-      }
-      const loseScreen = screen.getByTestId("loseState");
-      expect(loseScreen).toBeVisible();
-    });
-
-    it("should keep track of the number of guesses the user has entered", () => {
-      renderGame();
-
-      const guessInput = screen.getByRole("textbox");
-      const form = screen.getByTestId("formSubmit");
-
-      for (let i = 0; i < 3; i++) {
-        fireEvent.change(guessInput, {
-          target: { value: "apple" },
-        });
-
-        fireEvent.submit(form);
-      }
-
-      fireEvent.change(guessInput, {
-        target: { value: word },
-      });
-
-      fireEvent.submit(form);
-      const numOfGuesses = screen.getAllByTestId("guessEntered");
-      expect(numOfGuesses.length).toEqual(4);
-    });
-
-    it("should decrease the life by 1 when an incorrect guess is entered", () => {
-      renderGame();
-
-      const guessInput = screen.getByRole("textbox");
-      const form = screen.getByTestId("formSubmit");
-      fireEvent.change(guessInput, {
-        target: { value: "apple" },
-      });
-
-      fireEvent.submit(form);
-
-      const liveMeter = screen.getAllByTestId("liveMeter");
-
-      expect(liveMeter.length).toEqual(5);
+      expect(screen.queryByTestId("GuessedWord")).not.toBeInTheDocument();
+      expect(screen.getAllByTestId("liveMeter")).toHaveLength(6);
     });
   });
 });

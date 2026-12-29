@@ -1,399 +1,186 @@
 import { redirect } from "next/navigation";
 
-import { render, screen, fireEvent } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { Suspense } from "react";
 
-import "@/utils/helpers/ensure-temporal";
-
-import { toast } from "sonner";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
-
-const { mockRouter } = vi.hoisted(() => ({
-  mockRouter: { replace: vi.fn() },
-}));
+import { toast } from "sonner";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ArchivedGame from "@/app/archive/[date]/ArchivedGamed";
 import ArchivePage from "@/app/archive/[date]/page";
 import DailyGame from "@/app/components/DailyGame";
 import PackGame from "@/app/pack/[theme]/PackGame";
-import { mockGame } from "@/utils/mocks/game.mock";
+import PackPage from "@/app/pack/[theme]/page";
+import RandomListWords from "@/utils/constants/word-packs/shufflewordLst.json";
+import WinterWords from "@/utils/constants/word-packs/winterWordLst.json";
 
-// Mock next/navigation
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+
+// Only the edges are faked: the framework, toasts and the dictionary APIs.
 vi.mock("next/navigation", () => ({
   redirect: vi.fn(() => {
     throw new Error("NEXT_REDIRECT");
   }),
-  useRouter: () => mockRouter,
+  useRouter: () => ({ replace, push: vi.fn() }),
 }));
 
-vi.mock("sonner", () => ({
-  toast: { error: vi.fn() },
-}));
+vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
-vi.mock("next/server", () => ({
-  connection: vi.fn(),
-}));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-// Mock setupGame helper
-vi.mock("@/app/server-helpers/setupGame", () => ({
-  setupGame: vi.fn(),
-}));
+vi.mock("@/utils/helpers/fetchData", () => ({
+  default: async (url: string) => {
+    if (url.includes("datamuse")) return [];
 
-// Mock constants
-vi.mock("@/utils/constants/consts", () => ({
-  BASELINE_DATE: Temporal.PlainDate.from("2024-01-01"),
-  BASE_URL: "localhost:3000",
-  METADATA_TITLE: "Clueless Words | Daily word game with Synonyms",
-  METADATA_DESCRIPTION:
-    "Can you use the clueless words (these synonyms) to solve the mystery word?",
-  METADATA_SOCIAL_IMG_URL: "localhost:3000/favicon/android-chrome-512x512.png",
-  shareRedBox: "🟥",
-  shareGreenBox: "🟩",
-  shareGreenWinBox: "✅",
-  shareLockPen: "🔏",
-}));
-
-import { setupGame } from "@/app/server-helpers/setupGame";
-const stringWords = ["hello", "you", "test"];
-const word: string = "there";
-const trgWordsLst = ["bob", "Apple", "trigger"];
-
-const mockInitialState = {
-  ...mockGame.initialState,
-  wordOfDay: word,
-  synonyms: stringWords,
-  availableHints: ["test1"],
-  guessLst: [],
-  myLives: 6,
-  archivedGame: true,
-  gameState: {
-    ...mockGame.initialState.gameState,
-    status: "in-progress" as const,
-    winState: "none" as const,
-    dayOfPlay: 100,
+    const word = decodeURIComponent(new URL(url).pathname.split("/").pop()!);
+    return [{ meta: { id: word, syns: [["alpha", "bravo", "charlie"]] } }];
   },
+}));
+
+// Testing Library cannot render async server components, so resolve them first.
+const resolveRoute = async (element: ReactElement): Promise<ReactElement> => {
+  const { type, props } = element as ReactElement<{ children: ReactElement }>;
+
+  if (type === Suspense) return resolveRoute(props.children);
+
+  if (type === ArchivedGame || type === PackGame || type === DailyGame) {
+    const serverComponent = type as (p: unknown) => Promise<ReactElement>;
+    return resolveRoute(await serverComponent(props));
+  }
+
+  return element;
 };
 
-describe("Archive Game Integration Tests", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2025-01-03T12:00:00-05:00"));
-    vi.clearAllMocks();
-    window.localStorage.clear();
-    // Ensure setupGame is mocked for all tests
-    vi.mocked(setupGame).mockResolvedValue({
-      initialState: mockInitialState,
-      triggerWords: trgWordsLst,
-    });
+const openArchive = async (date: string, pack?: string | string[]) =>
+  resolveRoute(
+    await ArchivePage({
+      params: Promise.resolve({ date }),
+      searchParams: Promise.resolve({ pack }),
+    }),
+  );
+
+const openPack = (theme: string) =>
+  resolveRoute(PackPage({ params: Promise.resolve({ theme }) }));
+
+const setNewYorkTime = (dateTime: string) =>
+  vi.setSystemTime(new Date(`${dateTime}-05:00`));
+
+const guess = (word: string) => {
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: word } });
+  fireEvent.submit(screen.getByTestId("formSubmit"));
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  setNewYorkTime("2027-01-10T12:00:00");
+  vi.clearAllMocks();
+  localStorage.clear();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("Visiting an archived game", () => {
+  it.each([
+    ["the first ever day", "2022-07-19", undefined, RandomListWords[0]],
+    ["the Winter pack's first day", "2026-12-25", "winter-2026", WinterWords[0]],
+    ["the Winter pack's last day", "2027-01-02", "winter-2026", WinterWords[8]],
+  ])("plays the word for %s", async (_, date, pack, word) => {
+    render(await openArchive(date, pack));
+
+    guess(word);
+
+    expect(screen.getByTestId("winState")).toBeVisible();
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
+  it("allows yesterday's game", async () => {
+    render(await openArchive("2027-01-09"));
+
+    expect(screen.getByRole("textbox")).toBeInTheDocument();
   });
 
-  it("forwards search params to the archived game component", async () => {
-    const searchParams = Promise.resolve({ pack: "winter-2026" });
+  it.each([
+    ["text that is not a date", "invalid-date", undefined],
+    ["a date that does not exist", "2024-02-30", undefined],
+    ["a date in another format", "20240615", undefined],
+    ["the day before the first game", "2022-07-18", undefined],
+    ["today", "2027-01-10", undefined],
+    ["a future date", "2027-01-11", undefined],
+    ["the day before the Winter pack", "2026-12-24", "winter-2026"],
+    ["the day after the Winter pack", "2027-01-03", "winter-2026"],
+  ])("sends the player home for %s", async (_, date, pack) => {
+    await expect(openArchive(date, pack)).rejects.toThrow("NEXT_REDIRECT");
 
-    const page = await ArchivePage({
-      params: Promise.resolve({ date: "2026-12-25" }),
-      searchParams,
-    });
-
-    expect(page).toMatchObject({
-      props: {
-        children: {
-          props: { searchParams },
-        },
-      },
-    });
+    expect(redirect).toHaveBeenCalledWith("/");
   });
 
-  describe("Date validation", () => {
-    it("should redirect when date is invalid", async () => {
-      const params = Promise.resolve({ date: "invalid-date" });
+  it("treats today as the New York day, even late at night", async () => {
+    setNewYorkTime("2027-01-10T23:30:00");
 
-      try {
-        await ArchivedGame({ params });
-      } catch (error: unknown) {
-        if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-          expect(redirect).toHaveBeenCalledWith("/");
-          return;
-        }
-        throw error;
-      }
-      throw new Error("Expected redirect to throw");
-    });
-
-    it("should redirect when date is not in the past", async () => {
-      const params = Promise.resolve({ date: "2025-01-01" });
-
-      // This should NOT redirect since it's validly in the past
-      try {
-        await ArchivedGame({ params });
-      } catch (error: unknown) {
-        if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-          throw new Error("Should not redirect for past dates");
-        }
-      }
-    });
-
-    it("should redirect when date is in the future", async () => {
-      const params = Promise.resolve({ date: "2025-01-04" });
-
-      try {
-        await ArchivedGame({ params });
-      } catch (error: unknown) {
-        if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-          expect(redirect).toHaveBeenCalledWith("/");
-          return;
-        }
-        throw error;
-      }
-      throw new Error("Expected redirect to throw");
-    });
-
-    it("should redirect when date is before baseline date", async () => {
-      const params = Promise.resolve({ date: "2020-01-01" });
-
-      try {
-        await ArchivedGame({ params });
-      } catch (error: unknown) {
-        if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-          expect(redirect).toHaveBeenCalledWith("/");
-          return;
-        }
-        throw error;
-      }
-      throw new Error("Expected redirect to throw");
-    });
+    await expect(openArchive("2027-01-10")).rejects.toThrow("NEXT_REDIRECT");
   });
 
-  describe("Valid archived game", () => {
-    beforeEach(() => {
-      vi.mocked(setupGame).mockResolvedValue({
-        initialState: mockInitialState,
-        triggerWords: trgWordsLst,
-      });
-    });
+  it.each([
+    ["an unknown pack", "unknown-pack"],
+    ["more than one pack", ["winter-2026", "random-list"]],
+  ])("explains and returns home for %s", async (_, pack) => {
+    render(await openArchive("2026-12-25", pack));
 
-    it("should render the game component for a valid archived date", async () => {
-      const validDate = "2024-06-15";
-      const params = Promise.resolve({ date: validDate });
-
-      render(await ArchivedGame({ params }));
-
-      expect(setupGame).toHaveBeenCalledWith({
-        gameDate: "2024-06-15",
-        theme: "random-list",
-        today: "2025-01-03",
-      });
-    });
-
-    it("should load an archived date from the selected word pack", async () => {
-      vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
-      const params = Promise.resolve({ date: "2026-12-25" });
-      const searchParams = Promise.resolve({ pack: "winter-2026" });
-
-      render(await ArchivedGame({ params, searchParams }));
-
-      expect(setupGame).toHaveBeenCalledWith({
-        gameDate: "2026-12-25",
-        theme: "winter-2026",
-        today: "2027-01-10",
-      });
-    });
-
-    it("should reset the game when the archived word pack changes", async () => {
-      vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
-      const params = Promise.resolve({ date: "2026-12-25" });
-      const winterGame = await ArchivedGame({
-        params,
-        searchParams: Promise.resolve({ pack: "winter-2026" }),
-      });
-      const randomGame = await ArchivedGame({ params });
-
-      expect(winterGame.key).not.toBe(randomGame.key);
-    });
-
-    it("should notify and return to the daily game for an unknown archive word pack", async () => {
-      const params = Promise.resolve({ date: "2024-06-15" });
-      const searchParams = Promise.resolve({ pack: "unknown-pack" });
-
-      render(await ArchivedGame({ params, searchParams }));
-
-      expect(toast.error).toHaveBeenCalledWith(
-        "That word pack isn't available.",
-      );
-      expect(mockRouter.replace).toHaveBeenCalledWith("/");
-      expect(setupGame).not.toHaveBeenCalled();
-    });
-
-    it.each(["2026-12-24", "2027-02-02"])(
-      "should reject %s for the Winter word pack",
-      async (date) => {
-        vi.setSystemTime(new Date("2027-02-03T12:00:00-05:00"));
-        const params = Promise.resolve({ date });
-        const searchParams = Promise.resolve({ pack: "winter-2026" });
-
-        try {
-          await ArchivedGame({ params, searchParams });
-        } catch (error: unknown) {
-          if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-            expect(redirect).toHaveBeenCalledWith("/");
-            return;
-          }
-          throw error;
-        }
-        throw new Error("Expected redirect to throw");
-      },
-    );
-
-    it("should redirect before the Winter pack starts", async () => {
-      vi.setSystemTime(new Date("2026-12-24T12:00:00-05:00"));
-
-      await expect(
-        PackGame({
-          params: Promise.resolve({ theme: "winter-2026" }),
-        }),
-      ).rejects.toThrow("NEXT_REDIRECT");
-      expect(redirect).toHaveBeenCalledWith("/");
-    });
-
-    it("should show the date picker after the Winter pack ends", async () => {
-      vi.setSystemTime(new Date("2027-02-02T12:00:00-05:00"));
-
-      const page = await PackGame({
-        params: Promise.resolve({ theme: "winter-2026" }),
-      });
-
-      render(page);
-
-      expect(screen.getByLabelText("Word pack")).toHaveValue("winter-2026");
-    });
-
-    it("should serve the Winter pack at its start and end dates", async () => {
-      for (const date of ["2026-12-25", "2027-01-02"]) {
-        vi.setSystemTime(new Date(`${date}T12:00:00-05:00`));
-
-        const page = await PackGame({
-          params: Promise.resolve({ theme: "winter-2026" }),
-        });
-
-        expect(page).toMatchObject({ props: { theme: "winter-2026" } });
-      }
-    });
-
-    it("should notify and return to the daily game for an unknown theme", async () => {
-      vi.setSystemTime(new Date("2027-01-10T12:00:00-05:00"));
-
-      render(
-        await PackGame({
-          params: Promise.resolve({ theme: "unknown-pack" }),
-        }),
-      );
-
-      expect(toast.error).toHaveBeenCalledWith(
-        "That word pack isn't available.",
-      );
-      expect(mockRouter.replace).toHaveBeenCalledWith("/");
-      expect(setupGame).not.toHaveBeenCalled();
-    });
-
-    it("should use the theme resolved by the route", async () => {
-      render(await DailyGame({ theme: "winter-2026" }));
-
-      expect(setupGame).toHaveBeenCalledWith({
-        gameDate: "2025-01-03",
-        theme: "winter-2026",
-        today: "2025-01-03",
-      });
-    });
-
-    it("should use the random list by default", async () => {
-      render(await DailyGame({ theme: "random-list" }));
-
-      expect(setupGame).toHaveBeenCalledWith({
-        gameDate: "2025-01-03",
-        theme: "random-list",
-        today: "2025-01-03",
-      });
-    });
-
-    it("should pass archivedGame=true to Game component", async () => {
-      const validDate = "2024-06-15";
-      const params = Promise.resolve({ date: validDate });
-
-      render(await ArchivedGame({ params }));
-
-      expect(setupGame).toHaveBeenCalled();
-    });
-
-    it("should allow user to submit guesses in archived game", async () => {
-      const validDate = "2024-06-15";
-      const params = Promise.resolve({ date: validDate });
-
-      render(await ArchivedGame({ params }));
-
-      const guessInput = screen.queryByRole("textbox");
-      if (guessInput) {
-        const form = screen.getByTestId("formSubmit");
-        fireEvent.change(guessInput, {
-          target: { value: "apple" },
-        });
-
-        fireEvent.submit(form);
-
-        const guessedWord = screen.queryByTestId("GuessedWord");
-        expect(guessedWord || setupGame).toBeDefined();
-      }
-    });
-
-    it("should set the correct offsetDate from initialState", async () => {
-      const validDate = "2024-06-15";
-      const params = Promise.resolve({ date: validDate });
-
-      render(await ArchivedGame({ params }));
-
-      expect(setupGame).toHaveBeenCalled();
-    });
+    expect(toast.error).toHaveBeenCalledWith("That word pack isn't available.");
+    expect(replace).toHaveBeenCalledWith("/");
   });
 
-  describe("Archived game interactions", () => {
-    beforeEach(() => {
-      vi.mocked(setupGame).mockResolvedValue({
-        initialState: mockInitialState,
-        triggerWords: trgWordsLst,
-      });
+  it("starts a clean board when switching word pack", async () => {
+    const view = render(await openArchive("2026-12-25", "winter-2026"));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "half typed" },
     });
 
-    it("should show a win state when correct word is guessed", async () => {
-      const validDate = "2024-06-15";
-      const params = Promise.resolve({ date: validDate });
+    view.rerender(await openArchive("2026-12-25"));
 
-      render(await ArchivedGame({ params }));
+    expect(screen.getByRole("textbox")).toHaveValue("");
+  });
+});
 
-      const guessInput = screen.queryByRole("textbox");
-      if (guessInput) {
-        const form = screen.getByTestId("formSubmit");
-        fireEvent.change(guessInput, {
-          target: { value: word },
-        });
+describe("Visiting a word pack", () => {
+  it("sends the player home before the pack starts", async () => {
+    setNewYorkTime("2026-12-24T23:59:59");
 
-        fireEvent.submit(form);
+    await expect(openPack("winter-2026")).rejects.toThrow("NEXT_REDIRECT");
 
-        const winScreen = screen.queryByTestId("winState");
-        expect(winScreen || setupGame).toBeDefined();
-      }
-    });
+    expect(redirect).toHaveBeenCalledWith("/");
+  });
 
-    it("should show hint button in archived game", async () => {
-      const validDate = "2024-06-15";
-      const params = Promise.resolve({ date: validDate });
+  it.each([
+    ["first", "2026-12-25T00:00:00", WinterWords[0]],
+    ["last", "2027-01-02T23:59:59", WinterWords[8]],
+  ])("plays today's word on the %s day", async (_, now, word) => {
+    setNewYorkTime(now);
+    render(await openPack("winter-2026"));
 
-      render(await ArchivedGame({ params }));
+    guess(word);
 
-      const newHint = screen.queryByRole("button", { name: "New Hint" });
-      expect(newHint || setupGame).toBeDefined();
-    });
+    expect(screen.getByTestId("winState")).toBeVisible();
+  });
+
+  it("shows the archive picker once the pack has ended", async () => {
+    setNewYorkTime("2027-01-03T00:00:00");
+
+    render(await openPack("winter-2026"));
+
+    expect(
+      screen.getByRole("heading", { name: "Winter 2026 has ended" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("explains and returns home for an unknown pack", async () => {
+    render(await openPack("unknown-pack"));
+
+    expect(toast.error).toHaveBeenCalledWith("That word pack isn't available.");
+    expect(replace).toHaveBeenCalledWith("/");
   });
 });

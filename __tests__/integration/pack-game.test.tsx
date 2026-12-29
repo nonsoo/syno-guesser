@@ -9,10 +9,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 
-vi.mock("@/app/components/DailyGame", () => ({
-  default: () => <div>Daily game</div>,
-}));
-
 import PackGame from "@/app/pack/[theme]/PackGame";
 
 describe("Pack game", () => {
@@ -46,6 +42,5 @@ describe("Pack game", () => {
     expect(push).toHaveBeenCalledWith(
       "/archive/2027-01-02?pack=winter-2026",
     );
-    expect(screen.queryByText("Daily game")).not.toBeInTheDocument();
   });
 });
