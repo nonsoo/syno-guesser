@@ -18,6 +18,7 @@ describe("Archive word pack selector", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -38,5 +39,30 @@ describe("Archive word pack selector", () => {
     expect(push).toHaveBeenCalledWith(
       "/archive/2027-01-02?pack=winter-2026",
     );
+  });
+
+  it.each([
+    ["earliest", 0, "2026-12-25"],
+    ["latest", 0.999999, "2027-01-02"],
+  ])("can pick the %s day of a pack at random", (_, random, date) => {
+    vi.spyOn(Math, "random").mockReturnValue(random);
+    render(<DateForm initialTheme="winter-2026" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play Random Day" }));
+
+    expect(push).toHaveBeenCalledWith(`/archive/${date}?pack=winter-2026`);
+  });
+
+  it("has nothing to replay on a pack's first day", () => {
+    vi.setSystemTime(new Date("2026-12-25T12:00:00-05:00"));
+
+    render(<DateForm initialTheme="winter-2026" />);
+
+    expect(
+      screen.getByText("No archived games are available for this word pack yet."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Play Archived Game" }),
+    ).not.toBeInTheDocument();
   });
 });

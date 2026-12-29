@@ -1,441 +1,241 @@
-import type {
-  GameState,
-  GameActions,
-} from "@/utils/store/GameStore/gameStore.types";
+import type { GameState } from "@/utils/store/GameStore/gameStore.types";
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createStore } from "zustand";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { shareClueless } from "@/utils/helpers/share-clueless";
 import { mockGame } from "@/utils/mocks/game.mock";
-import {
-  generateStatusColour,
-  isGuessInWordLst,
-} from "@/utils/store/GameStore/gameStore.helpers";
+import { createGameStatisticsStore } from "@/utils/store/GameStatisticsStore/GameStatisticsStore";
+import { createGameStore } from "@/utils/store/GameStore/gameStore";
 
-const theme = "random-list";
+const WARM = "hsl(111, 32%, 38%)";
+const COLD = "hsl(0, 84%, 68%)";
+const DAY = mockGame.initialState.gameState.dayOfPlay;
 
-// Create a test-friendly store creator that skips persist middleware
-const createTestGameStore = (initialState: GameState) => {
-  return createStore<GameState & GameActions>()((set) => ({
-    ...initialState,
-    getHint: () => {
-      set((state) => {
-        if (state.availableHints.length === 0) {
-          return state;
-        }
+// A player who already won yesterday, so today's result visibly changes the streak.
+const startGame = (overrides: Partial<GameState> = {}) => {
+  const statistics = createGameStatisticsStore(false, DAY)!;
+  statistics.getState().setGameStatistics(true, DAY - 1);
 
-        if (state.myLives <= 0) {
-          return state;
-        }
+  const store = createGameStore({
+    initialState: { ...mockGame.initialState, ...overrides },
+    gameStatisticsStore: statistics,
+  });
+  const onRejected = vi.fn();
+  const guess = (myGuess: string) =>
+    store.getState().onGuess({
+      myGuess,
+      triggerWords: mockGame.triggerWords,
+      theme: "random-list",
+      action: onRejected,
+    });
 
-        const newHint = state.availableHints[0];
-        const newAvailableHints = state.availableHints.slice(1);
-
-        return {
-          synonyms: [...state.synonyms, newHint],
-          availableHints: newAvailableHints,
-          myLives: state.myLives - 1,
-          gameState: {
-            ...state.gameState,
-            status: state.myLives - 1 <= 0 ? "ended" : state.gameState.status,
-            winState:
-              state.myLives - 1 <= 0 ? "lose" : state.gameState.winState,
-          },
-        };
-      });
-    },
-    onGuess: ({ myGuess, triggerWords, action }) => {
-      const validatedGuess = myGuess.trim().toLowerCase();
-      set((state) => {
-        if (state.gameState.status === "ended" || validatedGuess === "") {
-          return state;
-        }
-
-        const guessNotInWordLst = isGuessInWordLst(
-          validatedGuess,
-          state.availableHints,
-          state.synonyms,
-          triggerWords,
-          theme,
-        );
-
-        if (guessNotInWordLst) {
-          action();
-          return state;
-        }
-
-        const synonymBackgroudColour = generateStatusColour(
-          validatedGuess,
-          state.synonyms,
-          triggerWords,
-          state.availableHints,
-          state.wordOfDay,
-        );
-
-        if (validatedGuess === state.wordOfDay) {
-          return {
-            guessLst: [
-              ...state.guessLst,
-              {
-                id: crypto.randomUUID(),
-                word: myGuess,
-                statusColour: synonymBackgroudColour,
-              },
-            ],
-            gameState: {
-              ...state.gameState,
-              status: "ended",
-              winState: "win",
-            },
-          };
-        }
-
-        return {
-          guessLst: [
-            ...state.guessLst,
-            {
-              id: crypto.randomUUID(),
-              word: myGuess,
-              statusColour: synonymBackgroudColour,
-            },
-          ],
-          myLives: state.myLives - 1,
-          gameState: {
-            ...state.gameState,
-            status: state.myLives - 1 <= 0 ? "ended" : state.gameState.status,
-            winState:
-              state.myLives - 1 <= 0 ? "lose" : state.gameState.winState,
-          },
-        };
-      });
-    },
-  }));
+  return { store, statistics, guess, onRejected };
 };
 
-describe("GameStore Actions", () => {
-  let gameStore: ReturnType<typeof createTestGameStore>;
-
+describe("playing a game", () => {
   beforeEach(() => {
     localStorage.clear();
-    gameStore = createTestGameStore(mockGame.initialState);
   });
 
-  afterEach(() => {
-    localStorage.clear();
+  describe("guessing", () => {
+    it("wins when the secret word is guessed, ignoring case and spaces", () => {
+      const { store, guess } = startGame();
+
+      guess("  HAPPY ");
+
+      expect(store.getState().gameState).toMatchObject({
+        status: "ended",
+        winState: "win",
+      });
+      expect(store.getState().myLives).toBe(6);
+    });
+
+    it.each([
+      ["a shown synonym", "cheerful"],
+      ["a hidden hint", "delighted"],
+      ["a related word", "sorrow"],
+    ])("marks %s as warm", (_, word) => {
+      const { store, guess } = startGame();
+
+      guess(word);
+
+      expect(store.getState().guessLst).toMatchObject([
+        { word, statusColour: WARM },
+      ]);
+    });
+
+    it("marks an unrelated word as cold and costs a life", () => {
+      const { store, guess } = startGame();
+
+      guess("apple");
+
+      expect(store.getState().guessLst).toMatchObject([
+        { word: "apple", statusColour: COLD },
+      ]);
+      expect(store.getState().myLives).toBe(5);
+    });
+
+    it("rejects an unknown word without costing a life", () => {
+      const { store, guess, onRejected } = startGame();
+
+      guess("notarealwordatall");
+
+      expect(onRejected).toHaveBeenCalledTimes(1);
+      expect(store.getState().guessLst).toEqual([]);
+      expect(store.getState().myLives).toBe(6);
+    });
+
+    it("ignores a blank guess", () => {
+      const { store, guess, onRejected } = startGame();
+
+      guess("   ");
+
+      expect(onRejected).not.toHaveBeenCalled();
+      expect(store.getState().guessLst).toEqual([]);
+      expect(store.getState().myLives).toBe(6);
+    });
+
+    it("loses on the last life, not before", () => {
+      const { store, guess } = startGame({ myLives: 2 });
+
+      guess("apple");
+      expect(store.getState().gameState.status).toBe("in-progress");
+
+      guess("apple");
+      expect(store.getState().gameState).toMatchObject({
+        status: "ended",
+        winState: "lose",
+      });
+    });
+
+    it("ignores guesses once the game has ended", () => {
+      const { store, guess } = startGame();
+      guess("happy");
+
+      guess("apple");
+
+      expect(store.getState().guessLst).toHaveLength(1);
+      expect(store.getState().myLives).toBe(6);
+    });
   });
 
-  describe("getHint action", () => {
-    it("should add the first hint to synonyms", () => {
-      const initialHintCount = gameStore.getState().availableHints.length;
-      const firstHint = gameStore.getState().availableHints[0];
+  describe("taking a hint", () => {
+    it("reveals the next hint in exchange for a life", () => {
+      const { store } = startGame({ availableHints: ["glad", "sunny"] });
 
-      gameStore.getState().getHint();
+      store.getState().getHint();
 
-      const state = gameStore.getState();
-      expect(state.synonyms).toContain(firstHint);
-      expect(state.availableHints.length).toBe(initialHintCount - 1);
+      expect(store.getState().synonyms).toContain("glad");
+      expect(store.getState().availableHints).toEqual(["sunny"]);
+      expect(store.getState().myLives).toBe(5);
     });
 
-    it("should reduce myLives by 1 when hint is called", () => {
-      const initialLives = gameStore.getState().myLives;
+    it("costs nothing when there are no hints left", () => {
+      const { store } = startGame({ availableHints: [] });
 
-      gameStore.getState().getHint();
+      store.getState().getHint();
 
-      const state = gameStore.getState();
-      expect(state.myLives).toBe(initialLives - 1);
+      expect(store.getState().myLives).toBe(6);
+      expect(store.getState().synonyms).toEqual(
+        mockGame.initialState.synonyms,
+      );
     });
 
-    it("should remove the used hint from availableHints", () => {
-      const firstHint = gameStore.getState().availableHints[0];
+    it("loses when the hint uses the last life", () => {
+      const { store, statistics } = startGame({ myLives: 1 });
 
-      gameStore.getState().getHint();
+      store.getState().getHint();
 
-      const state = gameStore.getState();
-      expect(state.availableHints).not.toContain(firstHint);
-      expect(state.availableHints[0]).not.toBe(firstHint);
+      expect(store.getState().gameState).toMatchObject({
+        status: "ended",
+        winState: "lose",
+      });
+      expect(statistics.getState().winStreak).toBe(0);
+    });
+  });
+
+  describe("statistics", () => {
+    it.each([
+      ["extends the streak after a daily win", "happy", 2],
+      ["resets the streak after a daily loss", "apple", 0],
+    ])("%s", (_, word, winStreak) => {
+      const { statistics, guess } = startGame({ myLives: 1 });
+
+      guess(word);
+
+      expect(statistics.getState()).toMatchObject({
+        gamesPlayed: 2,
+        winStreak,
+      });
     });
 
-    it("should set game status to ended and winState to lose when lives reach 0", () => {
-      // Use a store with fewer initial lives for testing
-      const testState: GameState = {
-        ...mockGame.initialState,
+    it.each(["happy", "apple"])(
+      "are not affected by an archived game (guessing %s)",
+      (word) => {
+        const { statistics, guess } = startGame({
+          myLives: 1,
+          archivedGame: true,
+        });
+
+        guess(word);
+
+        expect(statistics.getState()).toMatchObject({
+          gamesPlayed: 1,
+          winStreak: 1,
+        });
+      },
+    );
+  });
+
+  it("leaves statistics alone when a hint loses an archived game", () => {
+    const { store, statistics } = startGame({
+      myLives: 1,
+      archivedGame: true,
+    });
+
+    store.getState().getHint();
+
+    expect(statistics.getState()).toMatchObject({
+      gamesPlayed: 1,
+      winStreak: 1,
+    });
+  });
+
+  describe("sharing a result", () => {
+    it("shows one box per guess, without revealing any words", () => {
+      const { store, guess } = startGame({ myLives: 2 });
+      guess("cheerful");
+      guess("apple");
+
+      expect(shareClueless(store)).toBe(
+        `Clueless #${DAY} \n🟩🟥\nhttps://cluelesswords.com`,
+      );
+    });
+
+    it.each([
+      ["first", ["happy"], "✅"],
+      ["second", ["apple", "happy"], "🟥✅"],
+      ["third", ["apple", "cheerful", "happy"], "🟥🟩✅"],
+    ])("ticks the winning box on a %s-guess win", (_, words, boxes) => {
+      const { store, guess } = startGame();
+      words.forEach(guess);
+
+      expect(shareClueless(store)).toBe(
+        `Clueless #${DAY} \n${boxes}\nhttps://cluelesswords.com`,
+      );
+    });
+
+    it("adds a lock when the word had no synonyms", () => {
+      const { store, guess } = startGame({
         myLives: 1,
-      };
-      const testStore = createTestGameStore(testState);
-
-      testStore.getState().getHint();
-
-      const state = testStore.getState();
-      expect(state.gameState.status).toBe("ended");
-      expect(state.gameState.winState).toBe("lose");
-      expect(state.myLives).toBe(0);
-    });
-
-    it("should not add hint when availableHints is empty", () => {
-      const testState: GameState = {
-        ...mockGame.initialState,
+        synonyms: [],
         availableHints: [],
-      };
-      const testStore = createTestGameStore(testState);
-
-      const initialSynonyms = testStore.getState().synonyms;
-      const initialLives = testStore.getState().myLives;
-
-      testStore.getState().getHint();
-
-      const state = testStore.getState();
-      expect(state.synonyms).toEqual(initialSynonyms);
-      expect(state.myLives).toBe(initialLives);
-    });
-
-    it("should not add hint when myLives is already 0", () => {
-      const testState: GameState = {
-        ...mockGame.initialState,
-        myLives: 0,
-      };
-      const testStore = createTestGameStore(testState);
-
-      const initialSynonyms = testStore.getState().synonyms;
-
-      testStore.getState().getHint();
-
-      const state = testStore.getState();
-      expect(state.synonyms).toEqual(initialSynonyms);
-    });
-  });
-
-  describe("onGuess action", () => {
-    it("should handle a valid guess that matches a synonym", () => {
-      const actionMock = vi.fn();
-      const validSynonym = gameStore.getState().synonyms[0];
-
-      gameStore.getState().onGuess({
-        myGuess: validSynonym,
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
       });
+      guess("apple");
 
-      const state = gameStore.getState();
-      expect(state.guessLst).toHaveLength(1);
-      expect(state.guessLst[0].word).toBe(validSynonym);
-      expect(state.guessLst[0].statusColour).toBe("hsl(111, 32%, 38%)");
-      expect(actionMock).not.toHaveBeenCalled();
-    });
-
-    it("should handle a correct guess matching wordOfDay", () => {
-      const actionMock = vi.fn();
-      const wordOfDay = gameStore.getState().wordOfDay;
-
-      gameStore.getState().onGuess({
-        myGuess: wordOfDay,
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      expect(state.gameState.status).toBe("ended");
-      expect(state.gameState.winState).toBe("win");
-      expect(state.guessLst).toHaveLength(1);
-      expect(state.guessLst[0].word).toBe(wordOfDay);
-    });
-
-    it("should handle an incorrect guess by reducing lives", () => {
-      const actionMock = vi.fn();
-      const initialLives = gameStore.getState().myLives;
-
-      gameStore.getState().onGuess({
-        myGuess: "apple",
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      expect(state.myLives).toBe(initialLives - 1);
-      expect(state.guessLst).toHaveLength(1);
-      expect(state.guessLst[0].statusColour).toBe("hsl(0, 84%, 68%)");
-      expect(actionMock).not.toHaveBeenCalled();
-    });
-
-    it("should trim and lowercase guesses", () => {
-      const actionMock = vi.fn();
-      const validSynonym = gameStore.getState().synonyms[0];
-
-      gameStore.getState().onGuess({
-        myGuess: `  ${validSynonym.toUpperCase()}  `,
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      expect(state.guessLst).toHaveLength(1);
-      expect(state.guessLst[0].word).toBe(`  ${validSynonym.toUpperCase()}  `);
-    });
-
-    it("should not process empty guesses", () => {
-      const actionMock = vi.fn();
-      const initialGuesses = gameStore.getState().guessLst.length;
-
-      gameStore.getState().onGuess({
-        myGuess: "   ",
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      expect(state.guessLst).toHaveLength(initialGuesses);
-    });
-
-    it("should end game with lose when lives reach 0", () => {
-      const testState: GameState = {
-        ...mockGame.initialState,
-        myLives: 1,
-      };
-      const testStore = createTestGameStore(testState);
-
-      const actionMock = vi.fn();
-
-      testStore.getState().onGuess({
-        myGuess: "apple",
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = testStore.getState();
-      expect(state.myLives).toBe(0);
-      expect(state.gameState.status).toBe("ended");
-      expect(state.gameState.winState).toBe("lose");
-      expect(actionMock).not.toHaveBeenCalled();
-    });
-
-    it("should not process guesses when game is already ended", () => {
-      const testState: GameState = {
-        ...mockGame.initialState,
-        gameState: {
-          ...mockGame.initialState.gameState,
-          status: "ended",
-          winState: "win",
-        },
-      };
-      const testStore = createTestGameStore(testState);
-
-      const actionMock = vi.fn();
-      const initialGuesses = testStore.getState().guessLst.length;
-
-      testStore.getState().onGuess({
-        myGuess: "someword",
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = testStore.getState();
-      expect(state.guessLst).toHaveLength(initialGuesses);
-    });
-
-    it("should handle guess in trigger words with correct colour", () => {
-      const actionMock = vi.fn();
-      const triggerWord = mockGame.triggerWords[0];
-
-      gameStore.getState().onGuess({
-        myGuess: triggerWord,
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      expect(state.guessLst).toHaveLength(1);
-      expect(state.guessLst[0].statusColour).toBe("hsl(111, 32%, 38%)");
-    });
-
-    it("should handle guess in available hints with correct colour", () => {
-      const actionMock = vi.fn();
-      const availableHint = gameStore.getState().availableHints[0];
-
-      gameStore.getState().onGuess({
-        myGuess: availableHint,
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      expect(state.guessLst).toHaveLength(1);
-      expect(state.guessLst[0].statusColour).toBe("hsl(111, 32%, 38%)");
-    });
-
-    it("should call action callback for invalid guesses", () => {
-      const actionMock = vi.fn();
-
-      gameStore.getState().onGuess({
-        myGuess: "invalidguessnotinanylist",
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      expect(actionMock).toHaveBeenCalled();
-    });
-
-    it("should maintain guessLst in order of guesses", () => {
-      const actionMock = vi.fn();
-      const guesses = [
-        gameStore.getState().synonyms[0],
-        gameStore.getState().synonyms[1],
-      ];
-
-      gameStore.getState().onGuess({
-        myGuess: guesses[0],
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      gameStore.getState().onGuess({
-        myGuess: guesses[1],
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      expect(state.guessLst).toHaveLength(2);
-      expect(state.guessLst[0].word).toBe(guesses[0]);
-      expect(state.guessLst[1].word).toBe(guesses[1]);
-    });
-
-    it("should generate unique IDs for each guess", () => {
-      const actionMock = vi.fn();
-      const guesses = [
-        gameStore.getState().synonyms[0],
-        gameStore.getState().synonyms[1],
-      ];
-
-      gameStore.getState().onGuess({
-        myGuess: guesses[0],
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      gameStore.getState().onGuess({
-        myGuess: guesses[1],
-        triggerWords: mockGame.triggerWords,
-        action: actionMock,
-        theme,
-      });
-
-      const state = gameStore.getState();
-      const id1 = state.guessLst[0].id;
-      const id2 = state.guessLst[1].id;
-
-      expect(id1).not.toBe(id2);
+      expect(shareClueless(store)).toBe(
+        `Clueless #${DAY} 🔏 \n🟥\nhttps://cluelesswords.com`,
+      );
     });
   });
 });
