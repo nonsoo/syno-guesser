@@ -1,0 +1,191 @@
+openapi: 3.1.0
+
+info:
+  title: Clueless Words API
+  version: 1.0.0
+  description: Read-only access to the words of the day.
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: https://www.cluelesswords.com
+    description: Production
+  - url: http://localhost:3000
+    description: Local development
+
+security:
+  - ApiKey: []
+
+paths:
+  /api/word-of-the-day:
+    get:
+      operationId: getWordOfTheDay
+      summary: Get today's word for each playable word pack
+      description: >
+        "Today" is the calendar day in America/New_York. A pack is included from
+        its start date through its end date, if it has one.
+
+
+        Results are cached for up to a day. If a word provider is unavailable,
+        the request still succeeds and the affected packs have empty `synonyms`
+        and `trgWords`. Those empty lists are cached like any other result, so
+        they can persist after the provider recovers.
+      parameters:
+        - name: x-correlation-id
+          in: header
+          required: true
+          description: Caller-chosen request identifier, returned on the response.
+          schema:
+            type: string
+            minLength: 1
+          example: 3f1c2a9e-7b4d-4e21-9c55-1a2b3c4d5e6f
+      responses:
+        "200":
+          description: The words of the day.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            x-correlation-id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WordsOfTheDay"
+              example:
+                date: "2026-12-26"
+                packs:
+                  random-list:
+                    name: Random List
+                    data:
+                      wordOfDay: happy
+                      synonyms: [cheerful, glad, joyful]
+                      trgWords: [birthday, ending]
+                      offsetDate: 12
+        "400":
+          description: The `x-correlation-id` header is missing.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Missing x-correlation-id header
+        "401":
+          description: >
+            The `x-api-key` header is missing or wrong. This is checked before
+            `x-correlation-id`.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            x-correlation-id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Missing or invalid x-api-key header
+        "500":
+          description: The server has no API key configured.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            x-correlation-id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Internal server error
+
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+
+  headers:
+    CacheControl:
+      description: Responses must not be stored by clients or proxies.
+      schema:
+        type: string
+        const: no-store
+    CorrelationId:
+      description: The request's `x-correlation-id`, when one was sent.
+      schema:
+        type: string
+
+  schemas:
+    WordsOfTheDay:
+      type: object
+      required: [date, packs]
+      properties:
+        date:
+          type: string
+          format: date
+          description: The day in America/New_York that the words belong to.
+        packs:
+          type: object
+          description: Playable packs, keyed by pack id.
+          required: [random-list]
+          properties:
+            random-list:
+              $ref: "#/components/schemas/Pack"
+          propertyNames:
+            enum:
+              - random-list
+              - winter-2026
+              - valentines-2027
+              - summer-2027
+              - halloween-2027
+              - food-and-drink
+              - around-the-world
+              - science-and-space
+              - everyday-objects
+          additionalProperties:
+            $ref: "#/components/schemas/Pack"
+
+    Pack:
+      type: object
+      required: [name, data]
+      properties:
+        name:
+          type: string
+          description: Display name of the pack.
+        data:
+          $ref: "#/components/schemas/Word"
+
+    Word:
+      type: object
+      required: [wordOfDay, synonyms, trgWords, offsetDate]
+      properties:
+        wordOfDay:
+          type: string
+          description: The answer for the day.
+        synonyms:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+        trgWords:
+          type: array
+          description: Trigger words, meaning words associated with the answer.
+          maxItems: 10
+          items:
+            type: string
+        offsetDate:
+          type: integer
+          minimum: 0
+          description: Zero-based index of the word in the pack's word list.
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
