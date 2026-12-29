@@ -15,8 +15,8 @@ const generateBoxes = (guesses: UserGuessLst[], isWin: boolean) => {
     guess.statusColour === "hsl(111, 32%, 38%)" ? shareGreenBox : shareRedBox,
   );
 
-  if (isWin && boxes.length >= 2) {
-    return [...boxes.slice(0, -2), shareGreenWinBox].join("");
+  if (isWin) {
+    return [...boxes.slice(0, -1), shareGreenWinBox].join("");
   }
 
   return boxes.join("");
