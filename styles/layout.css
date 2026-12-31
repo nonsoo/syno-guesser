@@ -1,5 +1,4 @@
-@import "./properties.css";
-@import "./tokens.css";
+@import "./tokens/index.css";
 
 /* CSS modules are unlayered, so they always override these layers. */
 @layer reset, base;

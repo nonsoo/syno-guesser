@@ -1,0 +1,47 @@
+/*
+ * Typography tokens: fonts, weights and text sizes.
+ */
+
+/* Primitive */
+:root,
+::backdrop {
+  /* --font-nunito is set by next/font in app/layout.tsx */
+  --font-stack-nunito: var(--font-nunito), sans-serif;
+  --font-stack-barlow: "Barlow", sans-serif;
+
+  --weight-500: 500;
+  --weight-700: 700;
+}
+
+/* Semantic */
+:root,
+::backdrop {
+  /* Typography */
+  --font-family-body: var(--font-stack-nunito);
+  --font-family-heading: var(--font-stack-barlow);
+
+  --font-weight-body: var(--weight-500);
+  --font-weight-bold: var(--weight-700);
+
+  /* Text sizes that grow on wide screens */
+  --text-body: var(--size-100);
+  --text-label: var(--size-110);
+  --text-subheading: var(--size-125);
+  --text-display: var(--size-150);
+
+  /* Fixed text sizes */
+  --text-caption: var(--size-80);
+  --text-base: var(--size-100);
+  --text-lead: var(--size-115);
+  --text-title-sm: var(--size-125);
+  --text-title-md: var(--size-135);
+  --text-title-lg: var(--size-150);
+  --text-headline: var(--size-200);
+  --text-hero: var(--size-225);
+
+  @media (width >= 800px) {
+    --text-label: var(--size-125);
+    --text-subheading: var(--size-175);
+    --text-display: var(--size-200);
+  }
+}

@@ -1,0 +1,47 @@
+/* Registrations for motion.css */
+
+@property --time-160 {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 160ms;
+}
+
+@property --time-550 {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0.55s;
+}
+
+@property --time-750 {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0.75s;
+}
+
+@property --curve-out-circ {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --duration-feedback {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 160ms;
+}
+
+@property --duration-notice {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0.55s;
+}
+
+@property --duration-enter {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0.75s;
+}
+
+@property --ease-enter {
+  syntax: "*";
+  inherits: true;
+}

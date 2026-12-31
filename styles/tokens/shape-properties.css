@@ -1,0 +1,61 @@
+/* Registrations for shape.css */
+
+@property --corner-5 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 5px;
+}
+
+@property --corner-10 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --corner-14 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 14px;
+}
+
+@property --corner-20 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --corner-half {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --radius-control {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 5px;
+}
+
+@property --radius-element {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --radius-panel {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 14px;
+}
+
+@property --radius-overlay {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --radius-round {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}

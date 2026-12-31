@@ -1,0 +1,167 @@
+/* Registrations for colors.css */
+
+@property --palette-black {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 0% 0%);
+}
+
+@property --palette-white {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 0% 100%);
+}
+
+@property --palette-gray-08 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 0% 8%);
+}
+
+@property --palette-gray-16 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 0% 16%);
+}
+
+@property --palette-lilac-98 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(270 17% 98%);
+}
+
+@property --palette-slate-91 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(240 9% 91%);
+}
+
+@property --palette-red-68 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 84% 68%);
+}
+
+@property --palette-red-81 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 80% 81%);
+}
+
+@property --palette-green-38 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(111 32% 38%);
+}
+
+@property --palette-yellow-74 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(54 85% 74%);
+}
+
+@property --color-text {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-text-on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 0% 100%);
+}
+
+@property --color-text-muted {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-surface {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-surface-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(240 9% 91%);
+}
+
+@property --color-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 84% 68%);
+}
+
+@property --color-accent-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 80% 81%);
+}
+
+@property --color-accent-tint {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-accent-text {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-success {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(111 32% 38%);
+}
+
+@property --color-warning {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(54 85% 74%);
+}
+
+@property --color-control {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-control-hover {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-control-indicator {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-field {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-hover-subtle {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-divider {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-scrim {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --color-scrim-strong {
+  syntax: "*";
+  inherits: true;
+}

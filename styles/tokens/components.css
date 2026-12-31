@@ -1,0 +1,92 @@
+/*
+ * Component tokens: the decisions for one kind of component.
+ *
+ * These reference semantic tokens from the other files, never primitives.
+ */
+
+:root,
+::backdrop {
+  /* Card: the raised panels that hold page content */
+  --card-bg: var(--color-surface);
+  --card-radius: var(--radius-element);
+  --card-shadow: var(--shadow-raised);
+
+  /* Chip: a single word */
+  --chip-bg: light-dark(var(--color-surface), var(--color-bg));
+  --chip-padding: var(--space-md);
+  --chip-radius: var(--radius-element);
+  --chip-shadow: var(--shadow-raised);
+
+  --chip-guess-bg: var(--color-accent);
+  --chip-guess-bg-correct: var(--color-success);
+  --chip-guess-color: var(--color-text-on-accent);
+
+  /* Buttons */
+  --button-radius: var(--radius-element);
+  --button-font-weight: var(--font-weight-bold);
+  --button-field-bg: var(--color-control);
+  --button-field-bg-hover: var(--color-control-hover);
+  --button-field-radius: var(--radius-control);
+  --button-link-bg: var(--color-bg);
+  --button-link-bg-hover: var(--color-hover-subtle);
+
+  /* Form fields */
+  --field-guess-bg: var(--color-field);
+  --field-guess-radius: var(--radius-element);
+  --field-guess-shadow: var(--shadow-raised);
+  --field-select-bg: var(--color-control);
+  --field-select-radius: var(--radius-control);
+
+  /* Modals */
+  --modal-bg: var(--color-bg);
+  --modal-color: var(--color-text);
+  --modal-radius: var(--radius-element);
+  --modal-padding: var(--space-lg);
+  --modal-backdrop: var(--color-scrim);
+  --modal-close-size: var(--text-headline);
+
+  /* Word pack modal and its cards */
+  --pack-modal-radius: var(--radius-overlay);
+  --pack-modal-shadow: var(--shadow-raised);
+  --pack-modal-backdrop: var(--color-scrim-strong);
+  --pack-panel-bg: var(--color-accent-tint);
+  --pack-panel-radius: var(--radius-panel);
+  --pack-card-bg: var(--color-surface);
+  --pack-card-border: var(--color-surface-muted);
+  --pack-card-border-active: var(--color-accent);
+  --pack-card-radius: var(--radius-panel);
+  --pack-focus-ring: 3px solid var(--color-accent);
+
+  /* Alert */
+  --alert-bg: var(--color-accent-soft);
+  --alert-color: var(--color-text-on-accent);
+  --alert-radius: var(--radius-element);
+  --alert-shadow: var(--shadow-raised);
+
+  /* Lives */
+  --life-size: var(--size-125);
+  --life-color-first: var(--color-accent);
+  --life-color-middle: var(--color-warning);
+  --life-color-last: var(--color-success);
+
+  /* Winner letter tiles */
+  --tile-size: 3.75rem;
+  --tile-bg: var(--color-success);
+  --tile-radius: var(--radius-control);
+
+  /* Revealed secret word */
+  --reveal-bg: light-dark(var(--color-surface-muted), var(--color-bg));
+  --reveal-example-bg: light-dark(
+    var(--color-surface-muted),
+    var(--color-surface)
+  );
+  --reveal-radius: var(--radius-element);
+
+  /* Statistics */
+  --stats-bg: var(--color-bg);
+  --stats-radius: var(--radius-element);
+
+  /* Date picker */
+  --date-picker-indicator: var(--color-control-indicator);
+  --date-picker-today-color: var(--color-text);
+}

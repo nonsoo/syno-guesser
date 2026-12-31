@@ -1,0 +1,42 @@
+/*
+ * Sizing tokens: the size scale, spacing and layout widths.
+ *
+ * The --size-* scale is also used by typography.css for text sizes.
+ */
+
+/* Primitive */
+:root,
+::backdrop {
+  --size-25: 0.25rem;
+  --size-50: 0.5rem;
+  --size-75: 0.75rem;
+  --size-80: 0.8rem;
+  --size-100: 1rem;
+  --size-110: 1.1rem;
+  --size-115: 1.15rem;
+  --size-125: 1.25rem;
+  --size-135: 1.35rem;
+  --size-150: 1.5rem;
+  --size-175: 1.75rem;
+  --size-200: 2rem;
+  --size-225: 2.25rem;
+  --size-300: 3rem;
+  --size-400: 4rem;
+}
+
+/* Semantic */
+:root,
+::backdrop {
+  /* Spacing */
+  --space-2xs: var(--size-25);
+  --space-xs: var(--size-50);
+  --space-sm: var(--size-75);
+  --space-md: var(--size-100);
+  --space-lg: var(--size-125);
+  --space-xl: var(--size-150);
+  --space-2xl: var(--size-200);
+  --space-3xl: var(--size-300);
+  --space-4xl: var(--size-400);
+
+  --layout-content: 600px;
+}

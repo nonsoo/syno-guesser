@@ -1,0 +1,312 @@
+/* Registrations for components.css */
+
+@property --card-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --card-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --card-shadow {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --chip-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --chip-padding {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --chip-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --chip-shadow {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --chip-guess-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 84% 68%);
+}
+
+@property --chip-guess-bg-correct {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(111 32% 38%);
+}
+
+@property --chip-guess-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 0% 100%);
+}
+
+@property --button-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --button-font-weight {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 700;
+}
+
+@property --button-field-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --button-field-bg-hover {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --button-field-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 5px;
+}
+
+@property --button-link-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --button-link-bg-hover {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --field-guess-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --field-guess-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --field-guess-shadow {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --field-select-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --field-select-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 5px;
+}
+
+@property --modal-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --modal-color {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --modal-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --modal-padding {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --modal-backdrop {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --modal-close-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 32px;
+}
+
+@property --pack-modal-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --pack-modal-shadow {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --pack-modal-backdrop {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --pack-panel-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --pack-panel-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 14px;
+}
+
+@property --pack-card-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --pack-card-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(240 9% 91%);
+}
+
+@property --pack-card-border-active {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 84% 68%);
+}
+
+@property --pack-card-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 14px;
+}
+
+@property --pack-focus-ring {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --alert-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 80% 81%);
+}
+
+@property --alert-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 0% 100%);
+}
+
+@property --alert-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --alert-shadow {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --life-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --life-color-first {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(0 84% 68%);
+}
+
+@property --life-color-middle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(54 85% 74%);
+}
+
+@property --life-color-last {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(111 32% 38%);
+}
+
+@property --tile-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 60px;
+}
+
+@property --tile-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: hsl(111 32% 38%);
+}
+
+@property --tile-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 5px;
+}
+
+@property --reveal-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --reveal-example-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --reveal-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --stats-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --stats-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --date-picker-indicator {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --date-picker-today-color {
+  syntax: "*";
+  inherits: true;
+}

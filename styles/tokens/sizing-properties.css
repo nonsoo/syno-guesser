@@ -1,0 +1,151 @@
+/* Registrations for sizing.css */
+
+@property --size-25 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4px;
+}
+
+@property --size-50 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 8px;
+}
+
+@property --size-75 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 12px;
+}
+
+@property --size-80 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 12.8px;
+}
+
+@property --size-100 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --size-110 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 17.6px;
+}
+
+@property --size-115 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 18.4px;
+}
+
+@property --size-125 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --size-135 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 21.6px;
+}
+
+@property --size-150 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 24px;
+}
+
+@property --size-175 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 28px;
+}
+
+@property --size-200 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 32px;
+}
+
+@property --size-225 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 36px;
+}
+
+@property --size-300 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 48px;
+}
+
+@property --size-400 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 64px;
+}
+
+@property --space-2xs {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4px;
+}
+
+@property --space-xs {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 8px;
+}
+
+@property --space-sm {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 12px;
+}
+
+@property --space-md {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --space-lg {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --space-xl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 24px;
+}
+
+@property --space-2xl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 32px;
+}
+
+@property --space-3xl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 48px;
+}
+
+@property --space-4xl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 64px;
+}
+
+@property --layout-content {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 600px;
+}

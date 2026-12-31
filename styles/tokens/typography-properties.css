@@ -1,0 +1,123 @@
+/* Registrations for typography.css */
+
+@property --font-stack-nunito {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --font-stack-barlow {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --weight-500 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 500;
+}
+
+@property --weight-700 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 700;
+}
+
+@property --font-family-body {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --font-family-heading {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --font-weight-body {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 500;
+}
+
+@property --font-weight-bold {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 700;
+}
+
+@property --text-body {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --text-label {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 17.6px;
+}
+
+@property --text-subheading {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --text-display {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 24px;
+}
+
+@property --text-caption {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 12.8px;
+}
+
+@property --text-base {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --text-lead {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 18.4px;
+}
+
+@property --text-title-sm {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+@property --text-title-md {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 21.6px;
+}
+
+@property --text-title-lg {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 24px;
+}
+
+@property --text-headline {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 32px;
+}
+
+@property --text-hero {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 36px;
+}
+
+/* Set by next/font in app/layout.tsx */
+@property --font-nunito {
+  syntax: "*";
+  inherits: true;
+}
