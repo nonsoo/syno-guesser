@@ -5,7 +5,8 @@
  *   2. Semantic:  what a value is for. Themes and breakpoints live here.
  *   3. Component: the decisions for one kind of component.
  *
- * Stylesheets use component tokens first, then semantic ones.
+ * Stylesheets use component tokens first, then semantic ones. Every token is
+ * also registered with @property in properties.css.
  *
  * Colours are declared with light-dark(), so both themes live side by side.
  * `::backdrop` is listed because older browsers don't let it inherit from the
