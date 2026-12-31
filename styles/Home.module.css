@@ -1,198 +1,195 @@
 .mainContent {
-  padding: 2rem 1rem;
-  margin: 0 auto;
-  /* max-width: 1400px; */
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--space-md);
 }
 
 .HeaderCon {
-  width: 100%;
-  padding: 0.55em 1em;
-
-  border-radius: 10px;
-
-  background-color: var(--col-background-sec);
-
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1.25em;
+  gap: var(--space-lg);
+
+  inline-size: 100%;
+  padding: var(--space-xs) var(--space-md);
+
+  background-color: var(--card-bg);
+  border-radius: var(--card-radius);
 }
 
 .HeaderTitle {
-  font-family: var(--ff-sec);
+  font-family: var(--font-family-heading);
   text-align: center;
   text-transform: uppercase;
 
-  /* flex: 1; */
+  @media (width >= 800px) {
+    flex: 1;
+  }
 }
 
 .HeaderBtn {
   border: none;
   background: none;
-
   cursor: pointer;
 }
 
-.HeaderIcon {
-  font-size: 1.5rem;
-
-  cursor: pointer;
+.HeaderBtnIcon {
+  color: var(--color-text);
 }
+
 .GuesserCon {
-  margin: 0 auto;
-  margin-top: 2em;
+  max-inline-size: var(--layout-content);
+  margin: var(--space-2xl) auto 0;
+  padding: var(--space-md);
 
-  /* border: 1px solid black; */
-
-  max-width: 600px;
-
-  padding: 1rem;
-  background-color: var(--col-background-sec);
-  box-shadow: var(--box-shadow);
-  border-radius: 10px;
+  background-color: var(--card-bg);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 
 .GuesserCon--loading {
-  width: 600px;
-  aspect-ratio: 1 /1;
+  inline-size: var(--layout-content);
+  aspect-ratio: 1;
 }
 
 .syno {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1em;
+  gap: var(--space-md);
 }
 
 .syno__item {
-  padding: 1em;
-  text-align: center;
-  background-color: var(--col-background-sec);
-  border-radius: 10px;
-  box-shadow: var(--box-shadow);
+  inline-size: max-content;
+  padding: var(--chip-padding);
 
-  width: max-content;
+  text-align: center;
+  background-color: var(--chip-bg);
+  border-radius: var(--chip-radius);
+  box-shadow: var(--chip-shadow);
 }
 
 .syno__item--loading {
-  padding: 1em;
-  width: 100px;
-  height: 1ch;
+  inline-size: 100px;
+  block-size: 1ch;
+  padding: var(--chip-padding);
 }
 
 .GuessedWords {
-  padding: 1em;
-  margin: 0 auto;
-  margin-top: 4em;
-  width: 100%;
-  height: 100px;
-
-  overflow-y: scroll;
-
   display: flex;
-  gap: 0.78em;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-sm);
+
+  inline-size: 100%;
+  block-size: 100px;
+  margin: var(--space-4xl) auto 0;
+  padding: var(--space-md);
+  overflow-y: scroll;
+
+  @media (width >= 800px) {
+    block-size: 200px;
+  }
 }
 
 .GuessedWords__word {
-  padding: 1em;
+  inline-size: max-content;
+  padding: var(--chip-padding);
+
+  font-weight: var(--font-weight-bold);
   text-align: center;
-  background-color: var(--col-acc-prmy);
-  border-radius: 10px;
-  box-shadow: var(--box-shadow);
+  color: var(--chip-guess-color);
+  background-color: var(--chip-guess-bg);
+  border-radius: var(--chip-radius);
+  box-shadow: var(--chip-shadow);
 
-  font-weight: var(--fw-sec);
-  color: var(--col-text-sec);
-
-  width: max-content;
-
-  animation-name: showGuess;
-  animation-duration: 0.75s;
-  animation-timing-function: cubic-bezier(0.075, 0.82, 0.165, 1);
+  animation: showGuess var(--duration-enter) var(--ease-enter);
 }
+
 .AlertContainer {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
 }
-.guessingForm {
-  margin-top: 2em;
 
+.guessingForm {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-md);
+
+  margin-block-start: var(--space-2xl);
+
+  @media (width >= 800px) {
+    margin-block-start: var(--space-4xl);
+  }
 }
 
 .guessingLabel {
-  font-size: var(--fs-sec);
-  font-weight: var(--fw-sec);
-
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
 
 .guessingForm__text_field {
-  width: 100%;
+  inline-size: 100%;
 
-  border: none;
-  border-radius: 10px;
-  box-shadow: var(--box-shadow);
-
-  font-size: var(--fs-four);
+  font-size: var(--text-display);
+  font-weight: var(--font-weight-bold);
   text-align: center;
   text-transform: uppercase;
-  font-weight: var(--fw-sec);
 
-  background-color: light-dark(
-    var(--col-background-tri),
-    hsl(from var(--col-background-sec) h s 30% / 0.8)
-  );
+  background-color: var(--field-guess-bg);
+  border: none;
+  border-radius: var(--field-guess-radius);
+  box-shadow: var(--field-guess-shadow);
+
+  @media (width >= 800px) {
+    inline-size: 70%;
+  }
 }
 
 .Hints {
   display: flex;
   flex-direction: column;
-  gap: 0.75em;
   justify-content: space-between;
-
   align-items: center;
-  padding: 0 0.75em;
+  gap: var(--space-sm);
 
-  margin-top: 1.55em;
+  margin-block-start: var(--space-xl);
+  padding-inline: var(--space-sm);
 }
 
 .Hints__LivesCon {
   display: flex;
-  gap: 0.5em;
+  gap: var(--space-xs);
 }
 
 .myLives {
-  height: 20px;
-  width: 20px;
-  border-radius: 50%;
-}
+  inline-size: var(--life-size);
+  block-size: var(--life-size);
+  border-radius: var(--radius-round);
 
-.myLives:nth-child(1),
-.myLives:nth-child(2) {
-  background-color: var(--col-acc-prmy);
-}
-.myLives:nth-child(3),
-.myLives:nth-child(4) {
-  background-color: var(--col-acc-tri);
-}
-.myLives:nth-child(5),
-.myLives:nth-child(6) {
-  background-color: var(--col-acc-sec);
+  &:nth-child(-n + 2) {
+    background-color: var(--life-color-first);
+  }
+
+  &:nth-child(n + 3):nth-child(-n + 4) {
+    background-color: var(--life-color-middle);
+  }
+
+  &:nth-child(n + 5):nth-child(-n + 6) {
+    background-color: var(--life-color-last);
+  }
 }
 
 .Hints_btn {
-  border: none;
-  border-radius: 10px;
   padding: 0.5em 3.25em;
-  font-weight: var(--fw-sec);
+
+  font-weight: var(--button-font-weight);
+  border: none;
+  border-radius: var(--button-radius);
 
   cursor: pointer;
   user-select: none;
@@ -200,49 +197,22 @@
 }
 
 .Disclamer {
+  max-inline-size: var(--layout-content);
+  margin: var(--space-2xl) auto 0;
+  padding: var(--space-md);
+
+  font-weight: var(--font-weight-bold);
   text-align: center;
-  margin: 0 auto;
-  margin-top: 2em;
-  max-width: 600px;
-  padding: 1em;
-  background-color: var(--col-background-sec);
-  border-radius: 10px;
-
-  font-weight: var(--fw-sec);
-}
-
-@media screen and (min-width: 800px) {
-  .HeaderTitle {
-    flex: 1;
-  }
-  .guessingForm {
-    margin-top: 4em;
-  }
-  .guessingForm__text_field {
-    width: 70%;
-  }
-
-  .GuessedWords {
-    height: 200px;
-  }
+  background-color: var(--card-bg);
+  border-radius: var(--card-radius);
 }
 
 @keyframes showGuess {
   from {
-    transform: translateY(50px);
+    translate: 0 50px;
   }
 
   to {
-    transform: translateY(0px);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .syno__item {
-    background-color: var(--col-background-prmy);
-  }
-
-  .HeaderBtnIcon {
-    color: var(--col-text-prmy);
+    translate: 0 0;
   }
 }

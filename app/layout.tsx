@@ -23,7 +23,7 @@ import {
   WORD_PACKS_MODAL_ID,
 } from "@/utils/constants/id-constants";
 
-const nunito = Nunito({ subsets: ["latin"] });
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -60,7 +60,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={nunito.variable}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -69,7 +69,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href={`https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;700&family=Barlow:ital,wght@0,400;0,700;1,500&display=swap`}
+          href={`https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,700;1,500&display=swap`}
           rel="stylesheet"
         />
 
@@ -98,7 +98,7 @@ export default function RootLayout({
         />
         <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png" />
       </head>
-      <body className={`layoutDiv ${nunito.className}`}>
+      <body>
         <section className={styles.mainContent}>
           <header className={styles.HeaderCon}>
             <h1 className={styles.HeaderTitle}>Clueless Words</h1>

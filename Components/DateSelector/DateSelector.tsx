@@ -10,6 +10,8 @@ import {
 import { enCA } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 
+import clsx from "clsx";
+
 import "@/utils/helpers/ensure-temporal";
 import { fromPickerDate, toPickerDate } from "@/utils/helpers/dates";
 
@@ -41,7 +43,7 @@ const DateSelector = ({
 }: DateSelectorProps) => {
   return (
     <DayPicker
-      className={className?.dayPicker}
+      className={clsx(styles.calendar, className?.dayPicker)}
       classNames={{
         chevron: styles["day-picker-chevron"],
         selected: styles["day-picker-selected"],

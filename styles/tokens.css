@@ -1,0 +1,269 @@
+/*
+ * Design tokens in three tiers. Each tier only references the one above it.
+ *
+ *   1. Primitive: raw values. Never used by components.
+ *   2. Semantic:  what a value is for. Themes and breakpoints live here.
+ *   3. Component: the decisions for one kind of component.
+ *
+ * Stylesheets use component tokens first, then semantic ones.
+ *
+ * Colours are declared with light-dark(), so both themes live side by side.
+ * `::backdrop` is listed because older browsers don't let it inherit from the
+ * element it belongs to.
+ *
+ * Breakpoints can't be custom properties. The ones in use are 800px (wide
+ * layout) and 680px (compact word pack modal).
+ */
+
+/* 1. Primitive tokens */
+:root,
+::backdrop {
+  --palette-black: hsl(0 0% 0%);
+  --palette-white: hsl(0 0% 100%);
+  --palette-gray-08: hsl(0 0% 8%);
+  --palette-gray-16: hsl(0 0% 16%);
+  --palette-lilac-98: hsl(270 17% 98%);
+  --palette-slate-91: hsl(240 9% 91%);
+  --palette-red-68: hsl(0 84% 68%);
+  --palette-red-81: hsl(0 80% 81%);
+  --palette-green-38: hsl(111 32% 38%);
+  --palette-yellow-74: hsl(54 85% 74%);
+
+  --size-25: 0.25rem;
+  --size-50: 0.5rem;
+  --size-75: 0.75rem;
+  --size-80: 0.8rem;
+  --size-100: 1rem;
+  --size-110: 1.1rem;
+  --size-115: 1.15rem;
+  --size-125: 1.25rem;
+  --size-135: 1.35rem;
+  --size-150: 1.5rem;
+  --size-175: 1.75rem;
+  --size-200: 2rem;
+  --size-225: 2.25rem;
+  --size-300: 3rem;
+  --size-400: 4rem;
+
+  /* --font-nunito is set by next/font in app/layout.tsx */
+  --font-stack-nunito: var(--font-nunito), sans-serif;
+  --font-stack-barlow: "Barlow", sans-serif;
+
+  --weight-500: 500;
+  --weight-700: 700;
+
+  --corner-5: 5px;
+  --corner-10: 10px;
+  --corner-14: 14px;
+  --corner-20: 20px;
+  --corner-half: 50%;
+
+  --time-160: 160ms;
+  --time-550: 0.55s;
+  --time-750: 0.75s;
+  --curve-out-circ: cubic-bezier(0.075, 0.82, 0.165, 1);
+}
+
+/* 2. Semantic tokens */
+:root,
+::backdrop {
+  color-scheme: light dark;
+
+  /* Text */
+  --color-text: light-dark(var(--palette-black), var(--palette-white));
+  --color-text-on-accent: var(--palette-white);
+  --color-text-muted: color-mix(in srgb, var(--color-text) 76%, transparent);
+
+  /* Surfaces */
+  --color-bg: light-dark(var(--palette-lilac-98), var(--palette-gray-08));
+  --color-surface: light-dark(var(--palette-white), var(--palette-gray-16));
+  --color-surface-muted: var(--palette-slate-91);
+
+  /* Accent and status */
+  --color-accent: var(--palette-red-68);
+  --color-accent-soft: var(--palette-red-81);
+  --color-accent-tint: color-mix(
+    in srgb,
+    var(--color-accent) 14%,
+    var(--color-bg)
+  );
+  --color-accent-text: color-mix(
+    in srgb,
+    var(--color-accent) 82%,
+    var(--color-text)
+  );
+  --color-success: var(--palette-green-38);
+  --color-warning: var(--palette-yellow-74);
+
+  /* Controls and decoration */
+  --color-control: light-dark(
+    hsl(from var(--palette-slate-91) h s l / 0.389),
+    var(--color-surface)
+  );
+  --color-control-hover: light-dark(
+    hsl(from var(--palette-slate-91) h s 10% / 0.1),
+    hsl(from var(--palette-gray-16) h s 60% / 0.1)
+  );
+  --color-control-indicator: light-dark(
+    hsl(from var(--palette-slate-91) h s 10% / 0.7),
+    hsl(from var(--palette-gray-16) h s 60% / 0.8)
+  );
+  --color-field: light-dark(
+    var(--color-surface-muted),
+    hsl(from var(--palette-gray-16) h s 30% / 0.8)
+  );
+  --color-hover-subtle: hsl(from var(--color-bg) h s 60% / 0.1);
+  --color-divider: light-dark(
+    hsl(from var(--palette-black) h s l / 0.154),
+    hsl(from var(--palette-slate-91) h s l / 0.389)
+  );
+  --color-scrim: hsl(from var(--palette-black) h s l / 0.2);
+  --color-scrim-strong: hsl(from var(--palette-black) h s l / 0.3);
+
+  /* Elevation: shadows are switched off in dark mode */
+  --shadow-raised: 18px 14px 33px -7px
+    light-dark(hsl(from var(--palette-black) h s l / 0.07), transparent);
+
+  /* Typography */
+  --font-family-body: var(--font-stack-nunito);
+  --font-family-heading: var(--font-stack-barlow);
+
+  --font-weight-body: var(--weight-500);
+  --font-weight-bold: var(--weight-700);
+
+  /* Text sizes that grow on wide screens */
+  --text-body: var(--size-100);
+  --text-label: var(--size-110);
+  --text-subheading: var(--size-125);
+  --text-display: var(--size-150);
+
+  /* Fixed text sizes */
+  --text-caption: var(--size-80);
+  --text-base: var(--size-100);
+  --text-lead: var(--size-115);
+  --text-title-sm: var(--size-125);
+  --text-title-md: var(--size-135);
+  --text-title-lg: var(--size-150);
+  --text-headline: var(--size-200);
+  --text-hero: var(--size-225);
+
+  /* Spacing */
+  --space-2xs: var(--size-25);
+  --space-xs: var(--size-50);
+  --space-sm: var(--size-75);
+  --space-md: var(--size-100);
+  --space-lg: var(--size-125);
+  --space-xl: var(--size-150);
+  --space-2xl: var(--size-200);
+  --space-3xl: var(--size-300);
+  --space-4xl: var(--size-400);
+
+  /* Shape and layout */
+  --radius-control: var(--corner-5);
+  --radius-element: var(--corner-10);
+  --radius-panel: var(--corner-14);
+  --radius-overlay: var(--corner-20);
+  --radius-round: var(--corner-half);
+
+  --layout-content: 600px;
+
+  /* Motion */
+  --duration-feedback: var(--time-160);
+  --duration-notice: var(--time-550);
+  --duration-enter: var(--time-750);
+  --ease-enter: var(--curve-out-circ);
+
+  @media (width >= 800px) {
+    --text-label: var(--size-125);
+    --text-subheading: var(--size-175);
+    --text-display: var(--size-200);
+  }
+}
+
+/* 3. Component tokens */
+:root,
+::backdrop {
+  /* Card: the raised panels that hold page content */
+  --card-bg: var(--color-surface);
+  --card-radius: var(--radius-element);
+  --card-shadow: var(--shadow-raised);
+
+  /* Chip: a single word */
+  --chip-bg: light-dark(var(--color-surface), var(--color-bg));
+  --chip-padding: var(--space-md);
+  --chip-radius: var(--radius-element);
+  --chip-shadow: var(--shadow-raised);
+
+  --chip-guess-bg: var(--color-accent);
+  --chip-guess-bg-correct: var(--color-success);
+  --chip-guess-color: var(--color-text-on-accent);
+
+  /* Buttons */
+  --button-radius: var(--radius-element);
+  --button-font-weight: var(--font-weight-bold);
+  --button-field-bg: var(--color-control);
+  --button-field-bg-hover: var(--color-control-hover);
+  --button-field-radius: var(--radius-control);
+  --button-link-bg: var(--color-bg);
+  --button-link-bg-hover: var(--color-hover-subtle);
+
+  /* Form fields */
+  --field-guess-bg: var(--color-field);
+  --field-guess-radius: var(--radius-element);
+  --field-guess-shadow: var(--shadow-raised);
+  --field-select-bg: var(--color-control);
+  --field-select-radius: var(--radius-control);
+
+  /* Modals */
+  --modal-bg: var(--color-bg);
+  --modal-color: var(--color-text);
+  --modal-radius: var(--radius-element);
+  --modal-padding: var(--space-lg);
+  --modal-backdrop: var(--color-scrim);
+  --modal-close-size: var(--text-headline);
+
+  /* Word pack modal and its cards */
+  --pack-modal-radius: var(--radius-overlay);
+  --pack-modal-shadow: var(--shadow-raised);
+  --pack-modal-backdrop: var(--color-scrim-strong);
+  --pack-panel-bg: var(--color-accent-tint);
+  --pack-panel-radius: var(--radius-panel);
+  --pack-card-bg: var(--color-surface);
+  --pack-card-border: var(--color-surface-muted);
+  --pack-card-border-active: var(--color-accent);
+  --pack-card-radius: var(--radius-panel);
+  --pack-focus-ring: 3px solid var(--color-accent);
+
+  /* Alert */
+  --alert-bg: var(--color-accent-soft);
+  --alert-color: var(--color-text-on-accent);
+  --alert-radius: var(--radius-element);
+  --alert-shadow: var(--shadow-raised);
+
+  /* Lives */
+  --life-size: var(--size-125);
+  --life-color-first: var(--color-accent);
+  --life-color-middle: var(--color-warning);
+  --life-color-last: var(--color-success);
+
+  /* Winner letter tiles */
+  --tile-size: 3.75rem;
+  --tile-bg: var(--color-success);
+  --tile-radius: var(--radius-control);
+
+  /* Revealed secret word */
+  --reveal-bg: light-dark(var(--color-surface-muted), var(--color-bg));
+  --reveal-example-bg: light-dark(
+    var(--color-surface-muted),
+    var(--color-surface)
+  );
+  --reveal-radius: var(--radius-element);
+
+  /* Statistics */
+  --stats-bg: var(--color-bg);
+  --stats-radius: var(--radius-element);
+
+  /* Date picker */
+  --date-picker-indicator: var(--color-control-indicator);
+  --date-picker-today-color: var(--color-text);
+}
