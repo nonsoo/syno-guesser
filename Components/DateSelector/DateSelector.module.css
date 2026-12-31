@@ -1,15 +1,13 @@
 .day-picker-chevron {
-  fill: light-dark(
-    hsl(from var(--col-acc-four) h s 10% / 0.7),
-    hsl(from var(--col-background-sec) h s 60% / 0.8)
-  );
+  fill: var(--date-picker-indicator);
 }
 
 .day-picker-selected {
-  outline: 2px solid
-    light-dark(
-      hsl(from var(--col-acc-four) h s 10% / 0.7),
-      hsl(from var(--col-background-sec) h s 60% / 0.8)
-    );
-  border-radius: 50%;
+  outline: 2px solid var(--date-picker-indicator);
+  border-radius: var(--radius-round);
+}
+
+/* The library's default is a blue that is unreadable on a dark background. */
+.calendar:global(.rdp-root) {
+  --rdp-today-color: var(--date-picker-today-color);
 }

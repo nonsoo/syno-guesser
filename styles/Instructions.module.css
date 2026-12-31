@@ -1,178 +1,144 @@
 .Modal {
+  min-inline-size: 300px;
+  max-inline-size: 700px;
   margin: 5em auto;
-  max-width: 700px;
-  min-width: 300px;
+  padding: var(--modal-padding);
 
-  background-color: var(--col-background-prmy);
-  border-radius: 10px;
-
-  padding: 1.25em;
-
-  animation-name: showModal;
-  animation-duration: 0.75s;
-  animation-timing-function: cubic-bezier(0.075, 0.82, 0.165, 1);
-
+  color: var(--modal-color);
+  background-color: var(--modal-bg);
   border: none;
+  border-radius: var(--modal-radius);
+
+  animation: showModal var(--duration-enter) var(--ease-enter);
 
   &:popover-open {
-    display: flex;
-    flex-direction: column;
-
     position: fixed;
     inset: 0;
-    width: fit-content;
-    height: fit-content;
+    display: flex;
+    flex-direction: column;
+    inline-size: fit-content;
+    block-size: fit-content;
     margin: auto;
   }
 
   &::backdrop {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--modal-backdrop);
   }
 }
 
 .Modal__closeBtn {
   align-self: flex-end;
-  font-size: 2rem;
-  cursor: pointer;
-
-  border: none;
+  font-size: var(--modal-close-size);
+  color: inherit;
   background: none;
+  border: none;
+  cursor: pointer;
 }
 
 .Modal__Title {
-  font-size: 1.5rem;
+  margin-block-end: var(--space-xl);
+  font-size: var(--text-title-lg);
+  font-weight: var(--font-weight-bold);
   text-align: center;
-  font-weight: var(--fw-sec);
-  margin-bottom: 1em;
 }
 
 .ModalTextCon {
   display: flex;
   flex-direction: column;
-  gap: 1em;
+  gap: var(--space-md);
 }
 
 .Modal__Text {
-  text-align: center;
   align-self: center;
-}
+  text-align: center;
 
-.Modal__Text span {
-  font-weight: var(--fw-sec);
-}
+  & span {
+    font-weight: var(--font-weight-bold);
+  }
 
-.Modal__Text:last-child {
-  font-weight: var(--fw-sec);
-  font-size: 1.15rem;
-}
+  &:last-child {
+    font-size: var(--text-lead);
+    font-weight: var(--font-weight-bold);
+  }
 
-.ModalImg {
-  width: 100%;
+  @media (width >= 800px) {
+    text-align: start;
+  }
 }
 
 .Modal__Example {
-  border-top: 2px solid var(--col-acc-five);
-  border-bottom: 2px solid var(--col-acc-five);
-  padding: 1em 0;
+  padding-block: var(--space-md);
+  border-block: 2px solid var(--color-divider);
 }
 
 .ExamplesTitle {
-  font-weight: var(--fw-sec);
-  font-size: var(--fs-sec);
-  margin-bottom: 1em;
+  margin-block-end: 1em;
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
 }
+
 .Example__syns,
 .secretWord {
-  margin-top: 2.25em;
+  margin-block-start: 2.25em;
 }
 
 .Example__syns:first-of-type {
-  margin-top: 0;
+  margin-block-start: 0;
 }
+
 .Example__synsTags {
   display: flex;
-  gap: 0.55em;
+  gap: var(--space-xs);
+
+  @media (width >= 800px) {
+    gap: var(--space-md);
+  }
 }
 
 .syno__item,
 .wrongGuess {
-  padding: 1em;
-  text-align: center;
-  background-color: var(--col-background-sec);
-  border-radius: 10px;
+  inline-size: max-content;
+  padding: var(--chip-padding);
 
-  width: max-content;
+  text-align: center;
+  background-color: var(--card-bg);
+  border-radius: var(--chip-radius);
 }
 
 .wrongGuess {
-  background-color: var(--col-acc-prmy);
-  color: var(--col-text-sec);
+  color: var(--chip-guess-color);
+  background-color: var(--chip-guess-bg);
 }
 
 .trgWordGuess {
-  background-color: var(--col-acc-sec);
+  background-color: var(--chip-guess-bg-correct);
 }
 
 .Example__synsWord,
 .secretWord_WordInstuctions {
-  margin-top: 0.55em;
-  font-weight: var(--fw-sec);
+  margin-block-start: var(--space-xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .secretWord_Word {
-  font-size: 1.55rem;
-  font-weight: var(--fw-sec);
+  inline-size: clamp(100px, 30%, 400px);
+  padding: 0.25em;
+
+  font-size: var(--text-title-lg);
+  font-weight: var(--font-weight-bold);
   text-align: center;
   text-transform: capitalize;
 
-  padding: 0.25em;
-  background-color: var(--col-background-tri);
-  border-radius: 10px;
-
-  width: clamp(100px, 30%, 400px);
+  background-color: var(--reveal-example-bg);
+  border-radius: var(--reveal-radius);
 }
 
 @keyframes showModal {
   from {
-    transform: translateY(-50px);
+    translate: 0 -50px;
   }
+
   to {
-    transform: translateY(0);
-  }
-}
-
-@media screen and (min-width: 800px) {
-  .ModalBackground {
-    display: grid;
-    place-items: center;
-  }
-  .Modal__Text {
-    text-align: left;
-  }
-
-  .Example__synsTags {
-    gap: 1em;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .Modal {
-    color: var(--col-text-prmy);
-  }
-  .syno__item {
-    background-color: var(--col-background-sec);
-  }
-
-  .Modal__Example {
-    border-top: 2px solid var(--col-acc-four);
-    border-bottom: 2px solid var(--col-acc-four);
-  }
-
-  .secretWord_Word {
-    background-color: hsl(0, 0%, 16%);
-  }
-
-  .Modal__closeBtn {
-    color: var(--col-text-prmy);
+    translate: 0 0;
   }
 }

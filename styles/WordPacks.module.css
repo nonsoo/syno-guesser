@@ -1,170 +1,218 @@
 .Modal {
   position: relative;
-  width: min(940px, calc(100vw - 2rem));
-  max-width: 940px;
-  max-height: calc(100dvh - 2rem);
+  inline-size: min(940px, 100vw - 2rem);
+  max-inline-size: 940px;
+  max-block-size: calc(100dvh - 2rem);
+  padding: var(--space-md);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1rem;
-  border: none;
-  border-radius: 20px;
-  color: var(--col-text-prmy);
-  background-color: var(--col-background-prmy);
-  box-shadow: var(--box-shadow);
 
-  animation-name: showModal;
-  animation-duration: 0.75s;
-  animation-timing-function: cubic-bezier(0.075, 0.82, 0.165, 1);
+  color: var(--modal-color);
+  background-color: var(--modal-bg);
+  border: none;
+  border-radius: var(--pack-modal-radius);
+  box-shadow: var(--pack-modal-shadow);
 
   &:popover-open {
+    position: fixed;
+    inset: 0;
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: stretch;
     gap: clamp(1.5rem, 4vw, 3rem);
-    position: fixed;
-    inset: 0;
-    height: fit-content;
+    block-size: fit-content;
     margin: auto;
   }
 
   &::backdrop {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: var(--pack-modal-backdrop);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: showModal var(--duration-enter) var(--ease-enter);
+  }
+
+  @media (width <= 680px) {
+    inline-size: calc(100vw - 1rem);
+    max-block-size: calc(100dvh - 1rem);
+    padding: var(--space-xs);
+
+    &:popover-open {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
   }
 }
 
 .CloseBtn {
   position: absolute;
   z-index: 1;
-  top: 1.25rem;
-  right: 1.25rem;
+  inset-block-start: var(--space-lg);
+  inset-inline-end: var(--space-lg);
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: none;
-  border-radius: 50%;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+
   color: inherit;
-  background-color: var(--col-background-sec);
+  background-color: var(--pack-card-bg);
+  border: none;
+  border-radius: var(--radius-round);
   cursor: pointer;
+
+  @media (width <= 680px) {
+    inset-block-start: var(--space-md);
+    inset-inline-end: var(--space-md);
+  }
 }
 
 .IllustrationPanel {
   display: flex;
-  min-height: 34rem;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem;
-  border-radius: 14px;
-  background-color: color-mix(
-    in srgb,
-    var(--col-acc-prmy) 14%,
-    var(--col-background-prmy)
-  );
+  gap: var(--space-md);
+  min-block-size: 34rem;
+  padding: var(--space-xl);
+
+  background-color: var(--pack-panel-bg);
+  border-radius: var(--pack-panel-radius);
+
+  @media (width <= 680px) {
+    gap: var(--space-xs);
+    min-block-size: 15rem;
+    padding: var(--space-md);
+    padding-inline-end: 3.5rem;
+  }
 }
 
 .Brand {
-  color: var(--col-acc-prmy);
-  font-family: var(--ff-sec);
-  font-size: 1.25rem;
-  font-weight: var(--fw-sec);
+  font-family: var(--font-family-heading);
+  font-size: var(--text-title-sm);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.02em;
+  color: var(--color-accent);
+
+  @media (width <= 680px) {
+    font-size: var(--text-lead);
+  }
 }
 
 .Illustration {
   display: block;
-  width: 100%;
-  max-height: 25rem;
   flex: 1 1 auto;
+  inline-size: 100%;
+  max-block-size: 25rem;
+
+  @media (width <= 680px) {
+    max-block-size: 11rem;
+  }
 }
 
 .IllustrationCaption {
-  font-family: var(--ff-sec);
-  font-size: 1.15rem;
-  font-weight: var(--fw-sec);
+  font-family: var(--font-family-heading);
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-bold);
+
+  @media (width <= 680px) {
+    font-size: var(--text-base);
+  }
 }
 
 .Content {
   display: flex;
-  min-width: 0;
   flex-direction: column;
   justify-content: center;
-  padding: 3rem 1.5rem 2rem 0;
+  min-inline-size: 0;
+  padding-block: var(--space-3xl) var(--space-2xl);
+  padding-inline: 0 var(--space-xl);
+
+  @media (width <= 680px) {
+    padding: var(--space-xs) var(--space-md) var(--space-md);
+  }
 }
 
 .Eyebrow {
-  margin-bottom: 0.4rem;
-  color: var(--col-acc-sec);
-  font-size: 0.8rem;
-  font-weight: var(--fw-sec);
+  margin-block-end: 0.4rem;
+
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--color-success);
 }
 
 .Title {
   margin: 0;
-  font-family: var(--ff-sec);
+  font-family: var(--font-family-heading);
   font-size: clamp(2rem, 4vw, 2.75rem);
   line-height: 1.1;
 }
 
 .Description {
-  margin: 0.75rem 0 2rem;
-  color: color-mix(in srgb, var(--col-text-prmy) 76%, transparent);
+  margin: var(--space-sm) 0 var(--space-2xl);
+  color: var(--color-text-muted);
+
+  @media (width <= 680px) {
+    margin-block-end: var(--space-lg);
+  }
 }
 
 .PackList {
   display: grid;
   grid-template-columns: repeat(2, minmax(200px, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-sm);
+  max-block-size: 350px;
   margin: 0;
-  padding: 0;
-  padding-block: 0.5rem;
-  list-style: none;
-  max-height: 350px;
+  padding-block: var(--space-xs);
+  padding-inline: 0;
   overflow-y: scroll;
+  list-style: none;
 }
 
 .EmptyState {
   grid-column: 1 / -1;
-  padding: 1.25rem;
-  border: 1px solid var(--col-background-tri);
-  border-radius: 14px;
-  color: color-mix(in srgb, var(--col-text-prmy) 76%, transparent);
+  padding: var(--space-lg);
+
+  color: var(--color-text-muted);
   text-align: center;
+  border: 1px solid var(--pack-card-border);
+  border-radius: var(--pack-card-radius);
 }
 
 .PackLink {
-  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: 1.25rem;
-  border: 1px solid var(--col-background-tri);
-  border-radius: 14px;
+  gap: var(--space-sm);
+  block-size: 100%;
+  padding: var(--space-lg);
+
   color: inherit;
-  background-color: var(--col-background-sec);
   text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease;
+  background-color: var(--pack-card-bg);
+  border: 1px solid var(--pack-card-border);
+  border-radius: var(--pack-card-radius);
+
+  &:hover {
+    translate: 0 -2px;
+    border-color: var(--pack-card-border-active);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      border-color var(--duration-feedback) ease,
+      translate var(--duration-feedback) ease;
+  }
 }
 
-.PackLink:hover {
-  transform: translateY(-2px);
-  border-color: var(--col-acc-prmy);
-}
-
-.PackLink:focus-visible,
-.CloseBtn:focus-visible {
-  outline: 3px solid var(--col-acc-prmy);
+:is(.PackLink, .CloseBtn):focus-visible {
+  outline: var(--pack-focus-ring);
   outline-offset: 3px;
 }
 
 .PackName {
-  font-family: var(--ff-sec);
-  font-size: 1.35rem;
-  font-weight: var(--fw-sec);
+  font-family: var(--font-family-heading);
+  font-size: var(--text-title-md);
+  font-weight: var(--font-weight-bold);
 }
 
 .PackDescription {
@@ -174,72 +222,19 @@
 .PackAction {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.35rem;
-  color: color-mix(in srgb, var(--col-acc-prmy) 82%, var(--col-text-prmy));
-  font-weight: var(--fw-sec);
-}
+  gap: var(--space-xs);
+  margin-block-start: 0.35rem;
 
-@media (max-width: 680px) {
-  .Modal {
-    width: calc(100vw - 1rem);
-    max-height: calc(100dvh - 1rem);
-    padding: 0.5rem;
-
-    &:popover-open {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
-    }
-  }
-
-  .CloseBtn {
-    top: 1rem;
-    right: 1rem;
-  }
-
-  .IllustrationPanel {
-    min-height: 15rem;
-    gap: 0.5rem;
-    padding: 1rem;
-    padding-inline-end: 3.5rem;
-  }
-
-  .Brand {
-    font-size: 1.1rem;
-  }
-
-  .Illustration {
-    max-height: 11rem;
-  }
-
-  .IllustrationCaption {
-    font-size: 1rem;
-  }
-
-  .Content {
-    padding: 0.5rem 1rem 1rem;
-  }
-
-  .Description {
-    margin-bottom: 1.25rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .Modal {
-    animation: none;
-  }
-
-  .PackLink {
-    transition: none;
-  }
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-text);
 }
 
 @keyframes showModal {
   from {
-    transform: translateY(-50px);
+    translate: 0 -50px;
   }
+
   to {
-    transform: translateY(0);
+    translate: 0 0;
   }
 }

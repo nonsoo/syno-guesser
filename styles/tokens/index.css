@@ -1,0 +1,40 @@
+/*
+ * Design tokens in three tiers. Each tier only references the one above it.
+ *
+ *   1. Primitive: raw values. Never used by components.
+ *   2. Semantic:  what a value is for. Themes and breakpoints live here.
+ *   3. Component: the decisions for one kind of component (components.css).
+ *
+ * Stylesheets use component tokens first, then semantic ones.
+ *
+ * Each category has two files: the values, and their @property registrations.
+ * Add new tokens to both. __tests__/unit/tokens.test.ts checks they match.
+ *
+ * About the registrations:
+ * - Typed properties reject invalid values and fall back to `initial-value`.
+ * - `initial-value` can't use var() or font-relative units, so rem is written
+ *   as px at the default 16px root size.
+ * - Colours that change with the theme use "*". Typing them as <color> would
+ *   resolve light-dark() once, where the token is declared.
+ *
+ * `::backdrop` is listed beside `:root` because older browsers don't let it
+ * inherit from the element it belongs to.
+ *
+ * Breakpoints can't be custom properties. The ones in use are 800px (wide
+ * layout) and 680px (compact word pack modal).
+ */
+
+@import "./colors-properties.css";
+@import "./colors.css";
+@import "./typography-properties.css";
+@import "./typography.css";
+@import "./sizing-properties.css";
+@import "./sizing.css";
+@import "./shape-properties.css";
+@import "./shape.css";
+@import "./elevation-properties.css";
+@import "./elevation.css";
+@import "./motion-properties.css";
+@import "./motion.css";
+@import "./components-properties.css";
+@import "./components.css";

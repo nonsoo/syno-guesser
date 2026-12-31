@@ -1,0 +1,77 @@
+/*
+ * Colour tokens.
+ *
+ * Declared with light-dark(), so both themes live side by side.
+ */
+
+/* Primitive */
+:root,
+::backdrop {
+  --palette-black: hsl(0 0% 0%);
+  --palette-white: hsl(0 0% 100%);
+  --palette-gray-08: hsl(0 0% 8%);
+  --palette-gray-16: hsl(0 0% 16%);
+  --palette-lilac-98: hsl(270 17% 98%);
+  --palette-slate-91: hsl(240 9% 91%);
+  --palette-red-68: hsl(0 84% 68%);
+  --palette-red-81: hsl(0 80% 81%);
+  --palette-green-38: hsl(111 32% 38%);
+  --palette-yellow-74: hsl(54 85% 74%);
+}
+
+/* Semantic */
+:root,
+::backdrop {
+  color-scheme: light dark;
+
+  /* Text */
+  --color-text: light-dark(var(--palette-black), var(--palette-white));
+  --color-text-on-accent: var(--palette-white);
+  --color-text-muted: color-mix(in srgb, var(--color-text) 76%, transparent);
+
+  /* Surfaces */
+  --color-bg: light-dark(var(--palette-lilac-98), var(--palette-gray-08));
+  --color-surface: light-dark(var(--palette-white), var(--palette-gray-16));
+  --color-surface-muted: var(--palette-slate-91);
+
+  /* Accent and status */
+  --color-accent: var(--palette-red-68);
+  --color-accent-soft: var(--palette-red-81);
+  --color-accent-tint: color-mix(
+    in srgb,
+    var(--color-accent) 14%,
+    var(--color-bg)
+  );
+  --color-accent-text: color-mix(
+    in srgb,
+    var(--color-accent) 82%,
+    var(--color-text)
+  );
+  --color-success: var(--palette-green-38);
+  --color-warning: var(--palette-yellow-74);
+
+  /* Controls and decoration */
+  --color-control: light-dark(
+    hsl(from var(--palette-slate-91) h s l / 0.389),
+    var(--color-surface)
+  );
+  --color-control-hover: light-dark(
+    hsl(from var(--palette-slate-91) h s 10% / 0.1),
+    hsl(from var(--palette-gray-16) h s 60% / 0.1)
+  );
+  --color-control-indicator: light-dark(
+    hsl(from var(--palette-slate-91) h s 10% / 0.7),
+    hsl(from var(--palette-gray-16) h s 60% / 0.8)
+  );
+  --color-field: light-dark(
+    var(--color-surface-muted),
+    hsl(from var(--palette-gray-16) h s 30% / 0.8)
+  );
+  --color-hover-subtle: hsl(from var(--color-bg) h s 60% / 0.1);
+  --color-divider: light-dark(
+    hsl(from var(--palette-black) h s l / 0.154),
+    hsl(from var(--palette-slate-91) h s l / 0.389)
+  );
+  --color-scrim: hsl(from var(--palette-black) h s l / 0.2);
+  --color-scrim-strong: hsl(from var(--palette-black) h s l / 0.3);
+}

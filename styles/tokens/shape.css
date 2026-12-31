@@ -1,0 +1,24 @@
+/*
+ * Shape tokens: corner radii.
+ */
+
+/* Primitive */
+:root,
+::backdrop {
+  --corner-5: 5px;
+  --corner-10: 10px;
+  --corner-14: 14px;
+  --corner-20: 20px;
+  --corner-half: 50%;
+}
+
+/* Semantic */
+:root,
+::backdrop {
+  /* Shape and layout */
+  --radius-control: var(--corner-5);
+  --radius-element: var(--corner-10);
+  --radius-panel: var(--corner-14);
+  --radius-overlay: var(--corner-20);
+  --radius-round: var(--corner-half);
+}

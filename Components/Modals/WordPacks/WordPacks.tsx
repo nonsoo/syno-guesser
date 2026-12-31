@@ -45,13 +45,13 @@ const WordPacks = () => {
           </title>
           <path
             d="M37 118c22-72 105-105 180-81 44 14 67 48 109 40 77-15 148 22 157 93 9 67-47 93-48 151-1 67-56 103-126 77-54-20-79 13-145 10-74-3-99-47-92-103 6-49-58-116-35-187Z"
-            fill="var(--col-background-sec)"
+            fill="var(--color-surface)"
             opacity=".52"
           />
           <path
             d="M142 136c58 15 83 46 128 86 31 27 52 49 82 71"
             fill="none"
-            stroke="var(--col-acc-prmy)"
+            stroke="var(--color-accent)"
             strokeDasharray="8 12"
             strokeLinecap="round"
             strokeWidth="8"
@@ -62,12 +62,12 @@ const WordPacks = () => {
             width="204"
             height="108"
             rx="22"
-            fill="var(--col-background-sec)"
+            fill="var(--color-surface)"
           />
           <text
             x="82"
             y="99"
-            fill="var(--col-acc-sec)"
+            fill="var(--color-success)"
             fontSize="14"
             fontWeight="700"
             letterSpacing="2"
@@ -77,7 +77,7 @@ const WordPacks = () => {
           <text
             x="82"
             y="142"
-            fill="var(--col-text-prmy)"
+            fill="var(--color-text)"
             fontSize="30"
             fontWeight="700"
           >
@@ -89,12 +89,12 @@ const WordPacks = () => {
             width="204"
             height="108"
             rx="22"
-            fill="var(--col-background-sec)"
+            fill="var(--color-surface)"
           />
           <text
             x="280"
             y="207"
-            fill="var(--col-acc-sec)"
+            fill="var(--color-success)"
             fontSize="14"
             fontWeight="700"
             letterSpacing="2"
@@ -104,7 +104,7 @@ const WordPacks = () => {
           <text
             x="280"
             y="250"
-            fill="var(--col-text-prmy)"
+            fill="var(--color-text)"
             fontSize="28"
             fontWeight="700"
           >
@@ -116,12 +116,12 @@ const WordPacks = () => {
             width="173"
             height="108"
             rx="22"
-            fill="var(--col-acc-prmy)"
+            fill="var(--color-accent)"
           />
           <text
             x="157"
             y="324"
-            fill="var(--col-text-sec)"
+            fill="var(--color-text-on-accent)"
             fontSize="58"
             fontWeight="700"
             textAnchor="middle"
@@ -132,19 +132,19 @@ const WordPacks = () => {
             cx="374"
             cy="322"
             r="61"
-            fill="var(--col-background-prmy)"
-            stroke="var(--col-text-prmy)"
+            fill="var(--color-bg)"
+            stroke="var(--color-text)"
             strokeWidth="12"
           />
           <path
             d="m418 367 43 43"
-            stroke="var(--col-text-prmy)"
+            stroke="var(--color-text)"
             strokeLinecap="round"
             strokeWidth="18"
           />
           <path
             d="m374 287 7 19 20 1-16 12 6 19-17-11-17 11 6-19-16-12 20-1 7-19Z"
-            fill="var(--col-acc-prmy)"
+            fill="var(--color-accent)"
           />
         </svg>
         <p className={styles.IllustrationCaption}>

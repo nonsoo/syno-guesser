@@ -1,105 +1,87 @@
 .EndGame {
-  width: 100%;
+  inline-size: 100%;
+  margin: var(--space-2xl) auto 0;
+  padding: var(--space-md);
 
-  margin: 0 auto;
-  margin-top: 2em;
-  padding: 1rem;
+  background-color: var(--card-bg);
+  border-radius: var(--card-radius);
 
-  background-color: var(--col-background-sec);
-
-  border-radius: 10px;
-
-  animation-name: showModal;
-  animation-duration: 0.75s;
-  animation-timing-function: cubic-bezier(0.075, 0.82, 0.165, 1);
+  animation: showModal var(--duration-enter) var(--ease-enter);
 }
 
 .WinState {
-  font-size: 2.25rem;
-  text-align: center;
-  font-weight: var(--fw-sec);
-
   display: flex;
-  gap: 0.15em;
   justify-content: center;
+  gap: 0.15em;
+
+  font-size: var(--text-hero);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
 }
 
 .WinState_letter {
-  text-transform: uppercase;
+  inline-size: var(--tile-size);
+  block-size: var(--tile-size);
+
   text-align: center;
-  /* padding: 0.15em; */
-  height: 60px;
-  width: 60px;
-
-  border-radius: 5px;
-
-  background-color: var(--col-acc-sec);
-  color: var(--col-text-prmy);
+  text-transform: uppercase;
+  color: var(--color-text);
+  background-color: var(--tile-bg);
+  border-radius: var(--tile-radius);
 }
 
 .EndGame__Secret {
-  font-size: 2rem;
-  font-weight: var(--fw-sec);
+  padding: 0.25em;
+
+  font-size: var(--text-headline);
+  font-weight: var(--font-weight-bold);
   text-align: center;
   text-transform: capitalize;
 
-  padding: 0.25em;
-  background-color: var(--col-background-tri);
-  border-radius: 10px;
+  background-color: var(--reveal-bg);
+  border-radius: var(--reveal-radius);
 }
 
 .EndGame__Synonyms {
-  margin: 1.5rem 0;
   display: flex;
   flex-direction: column;
-
-  align-items: center;
   justify-content: center;
-  gap: 1.5em;
-}
+  align-items: center;
+  gap: var(--space-xl);
 
-.EndGame__defin {
-  text-align: center;
-  margin-top: 1rem;
-}
-
-.EndGame__guessnum {
-  text-align: center;
-  margin-top: 1em;
-  font-weight: var(--fw-sec);
+  margin-block: var(--space-xl);
 }
 
 .MyGuessCon {
-  text-align: center;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.55em;
-  font-size: 1rem;
-  margin-top: 1.2em;
+  gap: var(--space-xs);
+
+  margin-block-start: var(--space-lg);
+  font-size: var(--text-base);
+  text-align: center;
 }
 
 .guessedWord {
-  padding: 1em;
+  inline-size: max-content;
+  padding: var(--chip-padding);
+
+  font-weight: var(--font-weight-bold);
   text-align: center;
-  background-color: var(--col-acc-prmy);
-  border-radius: 10px;
-  box-shadow: var(--box-shadow);
-
-  font-weight: var(--fw-sec);
-  color: var(--col-text-sec);
-
-  width: max-content;
+  color: var(--chip-guess-color);
+  background-color: var(--chip-guess-bg);
+  border-radius: var(--chip-radius);
+  box-shadow: var(--chip-shadow);
   user-select: none;
 }
 
 .countDown {
-  font-size: var(--fs-sec);
-  font-weight: var(--fw-sec);
+  margin: var(--space-2xl) auto;
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
   text-align: center;
-
-  margin: 2rem auto;
 }
 
 .shareBtn__con {
@@ -111,11 +93,12 @@
 
 .shareScore {
   margin-inline: auto;
+  padding: var(--space-xs) var(--space-lg);
+
+  font-size: var(--text-body);
+  font-weight: var(--button-font-weight);
   border: none;
-  border-radius: 10px;
-  padding: 0.5em 1.25em;
-  font-weight: var(--fw-sec);
-  font-size: var(--fs-prmy);
+  border-radius: var(--button-radius);
 
   cursor: pointer;
   user-select: none;
@@ -127,40 +110,30 @@
 }
 
 .PlayTodayBtn {
-  background-color: var(--col-background-prmy);
-  color: currentColor;
-
-  border-radius: 10px;
   display: inline-block;
-
-  padding: 0.75em;
-  margin-top: 1rem;
-
-  width: 100%;
+  inline-size: 100%;
+  margin-block-start: var(--space-md);
+  padding: var(--space-sm);
 
   text-align: center;
-
   text-decoration: none;
+  color: inherit;
+  background-color: var(--button-link-bg);
   border: 0;
+  border-radius: var(--button-radius);
   cursor: pointer;
 
   &:hover {
-    background-color: hsl(from var(--col-background-prmy) h s 60% / 0.1);
+    background-color: var(--button-link-bg-hover);
   }
 }
 
 @keyframes showModal {
   from {
-    transform: translateY(50px);
+    translate: 0 50px;
   }
 
   to {
-    transform: translateY(0px);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .EndGame__Secret {
-    background-color: var(--col-background-prmy);
+    translate: 0 0;
   }
 }

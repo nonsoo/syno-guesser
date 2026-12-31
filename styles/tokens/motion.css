@@ -1,0 +1,22 @@
+/*
+ * Motion tokens: durations and easing.
+ */
+
+/* Primitive */
+:root,
+::backdrop {
+  --time-160: 160ms;
+  --time-550: 0.55s;
+  --time-750: 0.75s;
+  --curve-out-circ: cubic-bezier(0.075, 0.82, 0.165, 1);
+}
+
+/* Semantic */
+:root,
+::backdrop {
+  /* Motion */
+  --duration-feedback: var(--time-160);
+  --duration-notice: var(--time-550);
+  --duration-enter: var(--time-750);
+  --ease-enter: var(--curve-out-circ);
+}

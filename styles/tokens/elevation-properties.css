@@ -1,0 +1,6 @@
+/* Registrations for elevation.css */
+
+@property --shadow-raised {
+  syntax: "*";
+  inherits: true;
+}
